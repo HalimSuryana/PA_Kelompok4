@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.BorderLayout;
@@ -119,6 +120,14 @@ public class MainFrame extends JFrame {
                 daftarPanel(
                         menu,
                         new PanelPengguna()
+                );
+
+            } else if (menu.equalsIgnoreCase("Laporan")) {
+
+                // Panel laporan penyewaan
+                daftarPanel(
+                        menu,
+                        new PanelLaporan()
                 );
 
             } else {
@@ -265,6 +274,7 @@ public class MainFrame extends JFrame {
 
         if (panelAktif instanceof PanelServis) {
             ((PanelServis) panelAktif).muatData();
+
         } else if (panelAktif instanceof PanelKendaraan) {
             ((PanelKendaraan) panelAktif).muatData();
         }
@@ -283,8 +293,8 @@ public class MainFrame extends JFrame {
 
             b.setForeground(
                     aktif
-                    ? Theme.NAVY
-                    : Theme.SIDEBAR_TEXT
+                            ? Theme.NAVY
+                            : Theme.SIDEBAR_TEXT
             );
         });
     }
@@ -506,7 +516,7 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(
                     this,
                     "Gagal mengambil statistik Dashboard:\n"
-                    + ex.getMessage(),
+                            + ex.getMessage(),
                     "Kesalahan Database",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -557,3 +567,4 @@ public class MainFrame extends JFrame {
         }
     }
 }
+
