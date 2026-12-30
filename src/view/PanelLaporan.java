@@ -3,10 +3,12 @@ package view;
 
 import dao.LaporanDAO;
 import dao.LaporanDAOImpl;
-
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -14,16 +16,15 @@ import java.awt.print.PageFormat;
 import java.awt.print.Printable;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
-import javax.print.attribute.HashPrintRequestAttributeSet;
-import javax.print.attribute.PrintRequestAttributeSet;
-import javax.print.attribute.standard.MediaSizeName;
-import javax.print.attribute.standard.OrientationRequested;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.PrintRequestAttributeSet;
+import javax.print.attribute.standard.MediaSizeName;
+import javax.print.attribute.standard.OrientationRequested;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -39,16 +40,11 @@ import javax.swing.SpinnerDateModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
-
 import model.LaporanPenyewaan;
 import service.LaporanService;
-import util.Theme;
 import util.Validator;
+import java.awt.GridLayout;
 
-/**
- * Panel laporan penyewaan.
- * Mendukung pratinjau dan pencetakan laporan.
- */
 public class PanelLaporan extends JPanel {
 
     private final LaporanService laporanService;
@@ -65,10 +61,17 @@ public class PanelLaporan extends JPanel {
     private final JLabel lblPendapatan;
     private final JLabel lblDenda;
 
+    private final Color NAVY = new Color(20, 33, 61);
+    private final Color AMBER = new Color(242, 163, 58);
+    private final Color WHITE = Color.WHITE;
+    private final Color TEXT = new Color(40, 48, 62);
+    private final Color MUTED = new Color(125, 135, 150);
+    private final Color BORDER = new Color(230, 233, 238);
+    private final Color CREAM = new Color(247, 248, 250);
+
     private final NumberFormat formatRupiah =
             NumberFormat.getCurrencyInstance(
-                    Locale.forLanguageTag("id-ID")
-            );
+                    Locale.forLanguageTag("id-ID"));
 
     public PanelLaporan() {
 
@@ -76,190 +79,256 @@ public class PanelLaporan extends JPanel {
 
         laporanService = new LaporanService(laporanDAO);
 
-        setLayout(new BorderLayout(15, 15));
-        setBackground(Theme.CREAM);
+        setLayout(new BorderLayout(0, 18));
+        setBackground(CREAM);
 
         setBorder(
                 BorderFactory.createEmptyBorder(
-                        24, 28, 24, 28
-                )
-        );
+                        25, 28, 25, 28));
 
         formatRupiah.setMaximumFractionDigits(0);
         formatRupiah.setMinimumFractionDigits(0);
-
-        // ==============================
-        // JUDUL
-        // ==============================
-
-        JLabel judul = new JLabel("Laporan Penyewaan");
-
-        judul.setFont(Theme.FONT_TITLE);
-        judul.setForeground(Theme.TEXT);
-
-        JPanel panelAtas = new JPanel(
-                new BorderLayout(10, 15)
-        );
-
-        panelAtas.setOpaque(false);
-        panelAtas.add(judul, BorderLayout.NORTH);
-
-        // ==============================
-        // FILTER LAPORAN
-        // ==============================
-
-        JPanel filter = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 12, 8)
-        );
-
-        filter.setBackground(Theme.WHITE);
-
-        filter.setBorder(
-                BorderFactory.createTitledBorder(
-                        BorderFactory.createLineBorder(Theme.BORDER),
-                        "Parameter Laporan"
-                )
-        );
 
         tanggalMulai = buatSpinnerTanggal();
         tanggalSelesai = buatSpinnerTanggal();
 
         cmbJenis = new JComboBox<>(
-                new String[]{"SEMUA", "MOBIL", "MOTOR"}
-        );
-
-        JButton btnTampilkan = new JButton(
-                "Tampilkan Laporan"
-        );
-
-        JButton btnPratinjau = new JButton(
-                "Pratinjau Laporan"
-        );
-
-        btnTampilkan.setBackground(Theme.NAVY);
-        btnTampilkan.setForeground(Theme.WHITE);
-        btnTampilkan.setFocusPainted(false);
-
-        btnPratinjau.setBackground(Theme.AMBER);
-        btnPratinjau.setForeground(Theme.NAVY);
-        btnPratinjau.setFocusPainted(false);
-
-        filter.add(new JLabel("Tanggal Mulai:"));
-        filter.add(tanggalMulai);
-
-        filter.add(new JLabel("Tanggal Selesai:"));
-        filter.add(tanggalSelesai);
-
-        filter.add(new JLabel("Jenis Kendaraan:"));
-        filter.add(cmbJenis);
-
-        filter.add(btnTampilkan);
-        filter.add(btnPratinjau);
-
-        panelAtas.add(filter, BorderLayout.CENTER);
-
-        // ==============================
-        // PARAMETER TERPILIH
-        // ==============================
+                new String[]{"SEMUA", "MOBIL", "MOTOR"});
 
         lblParameter = new JLabel(
-                "Parameter: Belum ada laporan"
-        );
+                "Parameter: Belum ada laporan");
 
-        lblParameter.setFont(Theme.FONT_BOLD);
-        lblParameter.setForeground(Theme.TEXT);
-
-        panelAtas.add(lblParameter, BorderLayout.SOUTH);
-
-        add(panelAtas, BorderLayout.NORTH);
-
-        // ==============================
-        // TABEL LAPORAN
-        // ==============================
+        lblPendapatan = new JLabel("Rp0");
+        lblDenda = new JLabel("Rp0");
 
         String[] kolom = {
-                "ID Sewa",
-                "Pelanggan",
-                "Petugas",
-                "Tanggal Sewa",
-                "Rencana Kembali",
-                "Jenis Kendaraan",
-                "Kendaraan",
-                "Total",
-                "Status",
-                "Tanggal Kembali",
-                "Denda"
+            "ID Sewa",
+            "Pelanggan",
+            "Petugas",
+            "Tanggal Sewa",
+            "Rencana Kembali",
+            "Jenis Kendaraan",
+            "Kendaraan",
+            "Total",
+            "Status",
+            "Tanggal Kembali",
+            "Denda"
         };
 
         modelTabel = new DefaultTableModel(kolom, 0) {
 
             @Override
-            public boolean isCellEditable(int row, int column) {
+            public boolean isCellEditable(
+                    int row, int column) {
                 return false;
             }
         };
 
         tabel = new JTable(modelTabel);
 
-        tabel.setFont(Theme.FONT_SMALL);
-        tabel.setRowHeight(28);
-        tabel.getTableHeader().setFont(Theme.FONT_BOLD);
-        tabel.getTableHeader().setBackground(Theme.NAVY);
-        tabel.getTableHeader().setForeground(Theme.WHITE);
+        aturTabel();
 
-        JScrollPane scroll = new JScrollPane(tabel);
-
-        scroll.setBorder(
-                BorderFactory.createLineBorder(Theme.BORDER)
-        );
-
-        add(scroll, BorderLayout.CENTER);
-
-        // ==============================
-        // RINGKASAN TOTAL
-        // ==============================
-
-        lblPendapatan = new JLabel("Rp0");
-        lblDenda = new JLabel("Rp0");
-
-        JPanel ringkasan = new JPanel(
-                new java.awt.GridLayout(1, 2, 15, 0)
-        );
-
-        ringkasan.setOpaque(false);
-
-        ringkasan.add(
-                buatKartuTotal(
-                        "Total Pendapatan",
-                        lblPendapatan
-                )
-        );
-
-        ringkasan.add(
-                buatKartuTotal(
-                        "Total Denda",
-                        lblDenda
-                )
-        );
-
-        add(ringkasan, BorderLayout.SOUTH);
-
-        // ==============================
-        // EVENT BUTTON
-        // ==============================
-
-        btnTampilkan.addActionListener(
-                e -> tampilkanLaporan()
-        );
-
-        btnPratinjau.addActionListener(
-                e -> tampilkanPratinjau()
-        );
+        add(buatPanelAtas(), BorderLayout.NORTH);
+        add(buatPanelTabel(), BorderLayout.CENTER);
+        add(buatPanelRingkasan(), BorderLayout.SOUTH);
     }
 
-    /**
-     * Membuat spinner tanggal.
-     */
+    private JPanel buatPanelAtas() {
+
+        JPanel utama = new JPanel(
+                new BorderLayout(0, 16));
+
+        utama.setOpaque(false);
+
+        JPanel judulArea = new JPanel();
+
+        judulArea.setOpaque(false);
+
+        judulArea.setLayout(
+                new javax.swing.BoxLayout(
+                        judulArea,
+                        javax.swing.BoxLayout.Y_AXIS));
+
+        JLabel judul = new JLabel(
+                "Laporan Penyewaan");
+
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 25));
+
+        judul.setForeground(TEXT);
+
+        JLabel deskripsi = new JLabel(
+                "Analisis transaksi, pendapatan, dan denda penyewaan kendaraan.");
+
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        deskripsi.setForeground(MUTED);
+
+        judulArea.add(judul);
+
+        judulArea.add(
+                javax.swing.Box.createVerticalStrut(6));
+
+        judulArea.add(deskripsi);
+
+        JPanel filter = new JPanel(
+                new BorderLayout(0, 14));
+
+        filter.setBackground(WHITE);
+
+        filter.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                16, 18, 16, 18)));
+
+        JLabel judulFilter = new JLabel(
+                "Parameter Laporan");
+
+        judulFilter.setFont(
+                new Font("SansSerif", Font.BOLD, 14));
+
+        judulFilter.setForeground(NAVY);
+
+        JPanel input = new JPanel(
+                new GridLayout(2, 3, 14, 8));
+
+        input.setOpaque(false);
+
+        input.add(labelFilter("Tanggal Mulai"));
+        input.add(labelFilter("Tanggal Selesai"));
+        input.add(labelFilter("Jenis Kendaraan"));
+
+        input.add(tanggalMulai);
+        input.add(tanggalSelesai);
+        input.add(cmbJenis);
+
+        JPanel tombol = new JPanel(
+                new FlowLayout(
+                        FlowLayout.LEFT, 10, 0));
+
+        tombol.setOpaque(false);
+
+        JButton btnTampilkan = buatTombol(
+                "Tampilkan Laporan",
+                AMBER,
+                NAVY);
+
+        JButton btnPratinjau = buatTombol(
+                "Pratinjau Laporan",
+                NAVY,
+                WHITE);
+
+        btnTampilkan.addActionListener(
+                e -> tampilkanLaporan());
+
+        btnPratinjau.addActionListener(
+                e -> tampilkanPratinjau());
+
+        tombol.add(btnTampilkan);
+        tombol.add(btnPratinjau);
+
+        JPanel isiFilter = new JPanel(
+                new BorderLayout(0, 14));
+
+        isiFilter.setOpaque(false);
+
+        isiFilter.add(input, BorderLayout.NORTH);
+        isiFilter.add(tombol, BorderLayout.SOUTH);
+
+        lblParameter.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        lblParameter.setForeground(MUTED);
+
+        filter.add(judulFilter, BorderLayout.NORTH);
+        filter.add(isiFilter, BorderLayout.CENTER);
+        filter.add(lblParameter, BorderLayout.SOUTH);
+
+        utama.add(judulArea, BorderLayout.NORTH);
+        utama.add(filter, BorderLayout.CENTER);
+
+        return utama;
+    }
+
+    private JLabel labelFilter(String teks) {
+
+        JLabel label = new JLabel(teks);
+
+        label.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        label.setForeground(TEXT);
+
+        return label;
+    }
+
+    private JButton buatTombol(
+            String teks,
+            Color latar,
+            Color warnaTeks) {
+
+        RoundedButton tombol = new RoundedButton(
+                teks,
+                latar,
+                latar,
+                warnaTeks);
+
+        tombol.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        tombol.setPreferredSize(
+                new Dimension(165, 39));
+
+        tombol.setFocusPainted(false);
+
+        tombol.setCursor(
+                new java.awt.Cursor(
+                        java.awt.Cursor.HAND_CURSOR));
+
+        return tombol;
+    }
+
+    private void aturSpinner(JSpinner spinner) {
+
+        spinner.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        spinner.setPreferredSize(
+                new Dimension(160, 37));
+
+        spinner.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+
+        JSpinner.DefaultEditor editor =
+                (JSpinner.DefaultEditor) spinner.getEditor();
+
+        editor.getTextField().setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        editor.getTextField().setForeground(TEXT);
+
+        editor.getTextField().setBorder(
+                BorderFactory.createEmptyBorder(
+                        5, 8, 5, 8));
+    }
+
+    private void aturCombo() {
+
+        cmbJenis.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        cmbJenis.setBackground(WHITE);
+        cmbJenis.setForeground(TEXT);
+
+        cmbJenis.setPreferredSize(
+                new Dimension(160, 37));
+
+        cmbJenis.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+    }
+
     private JSpinner buatSpinnerTanggal() {
 
         JSpinner spinner = new JSpinner(
@@ -267,54 +336,169 @@ public class PanelLaporan extends JPanel {
                         new Date(),
                         null,
                         null,
-                        java.util.Calendar.DAY_OF_MONTH
-                )
-        );
+                        java.util.Calendar.DAY_OF_MONTH));
 
         JSpinner.DateEditor editor =
                 new JSpinner.DateEditor(
                         spinner,
-                        "yyyy-MM-dd"
-                );
+                        "yyyy-MM-dd");
 
         spinner.setEditor(editor);
+
+        aturSpinner(spinner);
 
         return spinner;
     }
 
-    /**
-     * Membuat kartu ringkasan.
-     */
+    private JPanel buatPanelTabel() {
+
+        JPanel panel = new JPanel(
+                new BorderLayout(0, 14));
+
+        panel.setBackground(WHITE);
+
+        panel.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                17, 19, 17, 19)));
+
+        JPanel informasi = new JPanel();
+
+        informasi.setOpaque(false);
+
+        informasi.setLayout(
+                new javax.swing.BoxLayout(
+                        informasi,
+                        javax.swing.BoxLayout.Y_AXIS));
+
+        JLabel judul = new JLabel(
+                "Data Transaksi Penyewaan");
+
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 15));
+
+        judul.setForeground(TEXT);
+
+        JLabel deskripsi = new JLabel(
+                "Rincian transaksi berdasarkan parameter yang dipilih.");
+
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 11));
+
+        deskripsi.setForeground(MUTED);
+
+        informasi.add(judul);
+
+        informasi.add(
+                javax.swing.Box.createVerticalStrut(5));
+
+        informasi.add(deskripsi);
+
+        JScrollPane scroll = new JScrollPane(tabel);
+
+        scroll.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+
+        scroll.getViewport().setBackground(WHITE);
+
+        panel.add(informasi, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private void aturTabel() {
+
+        tabel.setFont(
+                new Font("SansSerif", Font.PLAIN, 11));
+
+        tabel.setForeground(TEXT);
+        tabel.setBackground(WHITE);
+
+        tabel.setRowHeight(38);
+
+        tabel.setGridColor(BORDER);
+
+        tabel.setShowVerticalLines(false);
+        tabel.setShowHorizontalLines(true);
+
+        tabel.setFillsViewportHeight(true);
+
+        tabel.setSelectionBackground(
+                new Color(255, 239, 210));
+
+        tabel.setSelectionForeground(TEXT);
+
+        tabel.setAutoCreateRowSorter(true);
+
+        tabel.getTableHeader().setFont(
+                new Font("SansSerif", Font.BOLD, 10));
+
+        tabel.getTableHeader().setBackground(NAVY);
+        tabel.getTableHeader().setForeground(WHITE);
+
+        tabel.getTableHeader().setPreferredSize(
+                new Dimension(0, 42));
+
+        tabel.getTableHeader().setReorderingAllowed(false);
+    }
+
+    private JPanel buatPanelRingkasan() {
+
+        JPanel ringkasan = new JPanel(
+                new java.awt.GridLayout(1, 2, 15, 0));
+
+        ringkasan.setOpaque(false);
+
+        ringkasan.add(
+                buatKartuTotal(
+                        "Total Pendapatan",
+                        lblPendapatan,
+                        NAVY));
+
+        ringkasan.add(
+                buatKartuTotal(
+                        "Total Denda",
+                        lblDenda,
+                        AMBER));
+
+        return ringkasan;
+    }
+
     private JPanel buatKartuTotal(
             String judul,
-            JLabel nilai) {
+            JLabel nilai,
+            Color aksen) {
 
         JPanel kartu = new JPanel(
-                new BorderLayout(8, 8)
-        );
+                new BorderLayout(8, 8));
 
-        kartu.setBackground(Theme.WHITE);
+        kartu.setBackground(WHITE);
 
         kartu.setBorder(
                 BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(Theme.BORDER),
-                        BorderFactory.createEmptyBorder(
-                                12, 16, 12, 16
-                        )
-                )
-        );
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createCompoundBorder(
+                                BorderFactory.createMatteBorder(
+                                        0, 5, 0, 0, aksen),
+                                BorderFactory.createEmptyBorder(
+                                        13, 16, 13, 16))));
 
         JLabel label = new JLabel(judul);
 
-        label.setFont(Theme.FONT_SMALL);
-        label.setForeground(Theme.TEXT_MUTED);
+        label.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        label.setForeground(MUTED);
 
         nilai.setFont(
-                Theme.FONT_TITLE.deriveFont(Font.BOLD, 19f)
-        );
+                new Font("SansSerif", Font.BOLD, 20));
 
-        nilai.setForeground(Theme.TEXT);
-        nilai.setHorizontalAlignment(SwingConstants.LEFT);
+        nilai.setForeground(NAVY);
+
+        nilai.setHorizontalAlignment(
+                SwingConstants.LEFT);
 
         kartu.add(label, BorderLayout.NORTH);
         kartu.add(nilai, BorderLayout.CENTER);
@@ -322,9 +506,6 @@ public class PanelLaporan extends JPanel {
         return kartu;
     }
 
-    /**
-     * Mengambil parameter dan menampilkan laporan.
-     */
     private void tampilkanLaporan() {
 
         try {
@@ -335,26 +516,28 @@ public class PanelLaporan extends JPanel {
             java.time.LocalDate mulai =
                     ((Date) tanggalMulai.getValue())
                             .toInstant()
-                            .atZone(java.time.ZoneId.systemDefault())
+                            .atZone(
+                                    java.time.ZoneId.systemDefault())
                             .toLocalDate();
 
             java.time.LocalDate selesai =
                     ((Date) tanggalSelesai.getValue())
                             .toInstant()
-                            .atZone(java.time.ZoneId.systemDefault())
+                            .atZone(
+                                    java.time.ZoneId.systemDefault())
                             .toLocalDate();
 
             String jenis =
                     (String) cmbJenis.getSelectedItem();
 
-            if (!Validator.rentangTanggalValid(mulai, selesai)) {
+            if (!Validator.rentangTanggalValid(
+                    mulai, selesai)) {
 
                 JOptionPane.showMessageDialog(
                         this,
                         "Tanggal selesai tidak boleh sebelum tanggal mulai.",
                         "Validasi Parameter",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
 
                 return;
             }
@@ -363,49 +546,47 @@ public class PanelLaporan extends JPanel {
                     laporanService.ambilLaporan(
                             mulai,
                             selesai,
-                            jenis
-                    );
+                            jenis);
 
             modelTabel.setRowCount(0);
 
             for (LaporanPenyewaan laporan : daftar) {
 
                 modelTabel.addRow(new Object[]{
-                        laporan.getIdSewa(),
-                        laporan.getNamaPelanggan(),
-                        laporan.getNamaPetugas(),
-                        laporan.getTanggalSewa(),
-                        laporan.getTanggalRencanaKembali(),
-                        laporan.getJenisKendaraan(),
-                        laporan.getKendaraan(),
-                        formatRupiah.format(laporan.getTotal()),
-                        laporan.getStatus(),
-                        laporan.getTanggalKembali() == null
-                                ? "-"
-                                : laporan.getTanggalKembali(),
-                        formatRupiah.format(laporan.getDenda())
+                    laporan.getIdSewa(),
+                    laporan.getNamaPelanggan(),
+                    laporan.getNamaPetugas(),
+                    laporan.getTanggalSewa(),
+                    laporan.getTanggalRencanaKembali(),
+                    laporan.getJenisKendaraan(),
+                    laporan.getKendaraan(),
+                    formatRupiah.format(laporan.getTotal()),
+                    laporan.getStatus(),
+                    laporan.getTanggalKembali() == null
+                            ? "-"
+                            : laporan.getTanggalKembali(),
+                    formatRupiah.format(laporan.getDenda())
                 });
             }
 
             BigDecimal totalPendapatan =
-                    laporanService.hitungTotalPendapatan(daftar);
+                    laporanService.hitungTotalPendapatan(
+                            daftar);
 
             BigDecimal totalDenda =
-                    laporanService.hitungTotalDenda(daftar);
+                    laporanService.hitungTotalDenda(
+                            daftar);
 
             lblPendapatan.setText(
-                    formatRupiah.format(totalPendapatan)
-            );
+                    formatRupiah.format(totalPendapatan));
 
             lblDenda.setText(
-                    formatRupiah.format(totalDenda)
-            );
+                    formatRupiah.format(totalDenda));
 
             lblParameter.setText(
                     "Parameter: "
-                            + mulai + " s.d. " + selesai
-                            + " | Jenis Kendaraan: " + jenis
-            );
+                    + mulai + " s.d. " + selesai
+                    + " | Jenis Kendaraan: " + jenis);
 
             if (daftar.isEmpty()) {
 
@@ -413,8 +594,7 @@ public class PanelLaporan extends JPanel {
                         this,
                         "Tidak ditemukan data penyewaan sesuai parameter.",
                         "Informasi",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                        JOptionPane.INFORMATION_MESSAGE);
             }
 
         } catch (java.text.ParseException ex) {
@@ -423,8 +603,7 @@ public class PanelLaporan extends JPanel {
                     this,
                     "Format tanggal tidak valid.",
                     "Validasi Parameter",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
 
         } catch (IllegalArgumentException ex) {
 
@@ -432,23 +611,19 @@ public class PanelLaporan extends JPanel {
                     this,
                     ex.getMessage(),
                     "Validasi Parameter",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
 
         } catch (Exception ex) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal mengambil laporan:\n" + ex.getMessage(),
+                    "Gagal mengambil laporan:\n"
+                    + ex.getMessage(),
                     "Kesalahan",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    /**
-     * Membuat HTML untuk tampilan pratinjau.
-     */
     private String buatHTMLLaporan() {
 
         StringBuilder html = new StringBuilder();
@@ -461,6 +636,7 @@ public class PanelLaporan extends JPanel {
                     font-family: Arial, sans-serif;
                     color: #14213D;
                     margin: 25px;
+                    background: #FFFFFF;
                 }
                 h1 {
                     text-align: center;
@@ -470,11 +646,14 @@ public class PanelLaporan extends JPanel {
                 .subjudul {
                     text-align: center;
                     font-size: 12px;
+                    color: #777777;
                     margin-bottom: 25px;
                 }
                 .parameter {
                     font-size: 12px;
                     margin-bottom: 15px;
+                    padding: 10px;
+                    background: #F5F6F8;
                 }
                 table {
                     width: 100%;
@@ -495,6 +674,8 @@ public class PanelLaporan extends JPanel {
                     margin-top: 25px;
                     font-size: 13px;
                     font-weight: bold;
+                    padding: 15px;
+                    background: #F5F6F8;
                 }
                 </style>
                 </head>
@@ -504,31 +685,43 @@ public class PanelLaporan extends JPanel {
                 <div class="parameter">
                 """);
 
-        html.append(escapeHTML(lblParameter.getText()));
+        html.append(
+                escapeHTML(lblParameter.getText()));
+
         html.append("</div><table><tr>");
 
-        for (int kolom = 0; kolom < modelTabel.getColumnCount(); kolom++) {
+        for (int kolom = 0;
+                kolom < modelTabel.getColumnCount();
+                kolom++) {
+
             html.append("<th>")
-                    .append(escapeHTML(
-                            modelTabel.getColumnName(kolom)
-                    ))
+                    .append(
+                            escapeHTML(
+                                    modelTabel.getColumnName(kolom)))
                     .append("</th>");
         }
 
         html.append("</tr>");
 
-        for (int baris = 0; baris < modelTabel.getRowCount(); baris++) {
+        for (int baris = 0;
+                baris < modelTabel.getRowCount();
+                baris++) {
 
             html.append("<tr>");
 
-            for (int kolom = 0; kolom < modelTabel.getColumnCount(); kolom++) {
+            for (int kolom = 0;
+                    kolom < modelTabel.getColumnCount();
+                    kolom++) {
 
-                Object nilai = modelTabel.getValueAt(baris, kolom);
+                Object nilai =
+                        modelTabel.getValueAt(baris, kolom);
 
                 html.append("<td>")
-                        .append(escapeHTML(
-                                nilai == null ? "" : nilai.toString()
-                        ))
+                        .append(
+                                escapeHTML(
+                                        nilai == null
+                                                ? ""
+                                                : nilai.toString()))
                         .append("</td>");
             }
 
@@ -538,17 +731,19 @@ public class PanelLaporan extends JPanel {
         html.append("""
                 </table>
                 <div class="ringkasan">
-                Total Pendapatan: 
+                Total Pendapatan:
                 """);
 
-        html.append(escapeHTML(lblPendapatan.getText()));
+        html.append(
+                escapeHTML(lblPendapatan.getText()));
 
         html.append("""
                 <br><br>
                 Total Denda:
                 """);
 
-        html.append(escapeHTML(lblDenda.getText()));
+        html.append(
+                escapeHTML(lblDenda.getText()));
 
         html.append("""
                 </div>
@@ -559,9 +754,6 @@ public class PanelLaporan extends JPanel {
         return html.toString();
     }
 
-    /**
-     * Mengamankan teks sebelum dimasukkan ke HTML.
-     */
     private String escapeHTML(String teks) {
 
         return teks
@@ -571,9 +763,6 @@ public class PanelLaporan extends JPanel {
                 .replace("\"", "&quot;");
     }
 
-    /**
-     * Menampilkan dialog pratinjau laporan.
-     */
     private void tampilkanPratinjau() {
 
         if (modelTabel.getRowCount() == 0) {
@@ -582,8 +771,7 @@ public class PanelLaporan extends JPanel {
                     this,
                     "Tidak ada data laporan untuk ditampilkan.",
                     "Pratinjau Laporan",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
 
             return;
         }
@@ -591,10 +779,10 @@ public class PanelLaporan extends JPanel {
         JDialog dialog = new JDialog(
                 SwingUtilities.getWindowAncestor(this),
                 "Pratinjau Laporan - Roda Prima",
-                java.awt.Dialog.ModalityType.APPLICATION_MODAL
-        );
+                java.awt.Dialog.ModalityType.APPLICATION_MODAL);
 
-        dialog.setLayout(new BorderLayout(10, 10));
+        dialog.setLayout(
+                new BorderLayout(10, 10));
 
         JEditorPane halaman = new JEditorPane();
 
@@ -602,31 +790,37 @@ public class PanelLaporan extends JPanel {
         halaman.setEditable(false);
         halaman.setText(buatHTMLLaporan());
         halaman.setCaretPosition(0);
-
-        halaman.setBackground(java.awt.Color.WHITE);
+        halaman.setBackground(WHITE);
 
         JScrollPane scroll = new JScrollPane(halaman);
 
         scroll.setBorder(
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        );
+                BorderFactory.createEmptyBorder(
+                        15, 15, 15, 15));
 
         dialog.add(scroll, BorderLayout.CENTER);
 
         JPanel tombol = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 10, 10)
-        );
+                new FlowLayout(
+                        FlowLayout.RIGHT, 10, 10));
 
-        JButton btnCetak = new JButton("Cetak");
-        JButton btnTutup = new JButton("Tutup");
+        tombol.setBackground(WHITE);
 
-        btnCetak.setBackground(Theme.NAVY);
-        btnCetak.setForeground(Theme.WHITE);
-        btnCetak.setFocusPainted(false);
+        JButton btnCetak = buatTombol(
+                "Cetak",
+                NAVY,
+                WHITE);
 
-        btnCetak.addActionListener(e -> cetakLaporan());
+        JButton btnTutup = buatTombol(
+                "Tutup",
+                AMBER,
+                NAVY);
 
-        btnTutup.addActionListener(e -> dialog.dispose());
+        btnCetak.addActionListener(
+                e -> cetakLaporan());
+
+        btnTutup.addActionListener(
+                e -> dialog.dispose());
 
         tombol.add(btnCetak);
         tombol.add(btnTutup);
@@ -638,70 +832,69 @@ public class PanelLaporan extends JPanel {
         dialog.setVisible(true);
     }
 
-    /**
-     * Membuka dialog printer dan mencetak laporan.
-     */
     private void cetakLaporan() {
 
         if (modelTabel.getRowCount() == 0) {
+
             JOptionPane.showMessageDialog(
                     this,
                     "Tidak ada data laporan untuk dicetak.",
                     "Cetak Laporan",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
+
             return;
         }
 
         PrinterJob job = PrinterJob.getPrinterJob();
-        job.setJobName("Laporan Penyewaan Roda Prima");
 
-        // Minta driver printer menggunakan kertas A4 landscape.
+        job.setJobName(
+                "Laporan Penyewaan Roda Prima");
+
         PrintRequestAttributeSet atributCetak =
                 new HashPrintRequestAttributeSet();
 
         atributCetak.add(MediaSizeName.ISO_A4);
-        atributCetak.add(OrientationRequested.LANDSCAPE);
 
-        // Daftarkan Printable sebelum dialog printer dibuka.
+        atributCetak.add(
+                OrientationRequested.LANDSCAPE);
+
         job.setPrintable(new LaporanPrintable());
 
         if (job.printDialog(atributCetak)) {
-            try {
-                // Ambil PageFormat dari atribut/driver printer yang dipilih.
-                // Ini menghindari orientasi manual yang dapat bertentangan
-                // dengan pengaturan Microsoft Print to PDF.
-                PageFormat format = job.getPageFormat(atributCetak);
 
-                job.setPrintable(new LaporanPrintable(), format);
+            try {
+
+                PageFormat format =
+                        job.getPageFormat(atributCetak);
+
+                job.setPrintable(
+                        new LaporanPrintable(),
+                        format);
+
                 job.print(atributCetak);
 
                 JOptionPane.showMessageDialog(
                         this,
                         "Laporan berhasil dikirim ke printer.",
                         "Cetak Laporan",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                        JOptionPane.INFORMATION_MESSAGE);
 
             } catch (PrinterException ex) {
+
                 JOptionPane.showMessageDialog(
                         this,
-                        "Gagal mencetak laporan:\\n" + ex.getMessage(),
+                        "Gagal mencetak laporan:\n"
+                        + ex.getMessage(),
                         "Kesalahan Printer",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                        JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
-    /**
-     * Printable laporan A4 landscape dengan lebar kolom proporsional,
-     * teks yang dibungkus, dan pembagian halaman otomatis.
-     */
     private class LaporanPrintable implements Printable {
 
         private static final int[] BOBOT_KOLOM = {
-                6, 12, 11, 11, 12, 9, 16, 10, 9, 11, 9
+            6, 12, 11, 11, 12, 9, 16, 10, 9, 11, 9
         };
 
         private static final int TINGGI_HEADER = 34;
@@ -714,76 +907,120 @@ public class PanelLaporan extends JPanel {
                 int pageIndex) throws PrinterException {
 
             int jumlahData = modelTabel.getRowCount();
-            double lebar = pageFormat.getImageableWidth();
-            double tinggi = pageFormat.getImageableHeight();
+
+            double lebar =
+                    pageFormat.getImageableWidth();
+
+            double tinggi =
+                    pageFormat.getImageableHeight();
 
             int ruangData = (int) tinggi - 150;
+
             int barisPerHalaman = Math.max(
                     1,
-                    ruangData / TINGGI_BARIS
-            );
+                    ruangData / TINGGI_BARIS);
 
             int jumlahHalaman = Math.max(
                     1,
-                    (int) Math.ceil(jumlahData / (double) barisPerHalaman)
-            );
+                    (int) Math.ceil(
+                            jumlahData
+                            / (double) barisPerHalaman));
 
             if (pageIndex >= jumlahHalaman) {
                 return NO_SUCH_PAGE;
             }
 
-            Graphics2D g2 = (Graphics2D) graphics.create();
+            Graphics2D g2 =
+                    (Graphics2D) graphics.create();
 
             try {
+
                 g2.translate(
                         pageFormat.getImageableX(),
-                        pageFormat.getImageableY()
-                );
+                        pageFormat.getImageableY());
 
                 g2.setRenderingHint(
                         RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_ON
-                );
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+
                 g2.setRenderingHint(
                         RenderingHints.KEY_TEXT_ANTIALIASING,
-                        RenderingHints.VALUE_TEXT_ANTIALIAS_ON
-                );
+                        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-                // Judul laporan.
-                g2.setColor(java.awt.Color.BLACK);
-                g2.setFont(new Font("Arial", Font.BOLD, 16));
+                g2.setColor(Color.BLACK);
+
+                g2.setFont(
+                        new Font("Arial", Font.BOLD, 16));
+
                 gambarTeksTengah(
                         g2,
                         "LAPORAN PENYEWAAN KENDARAAN",
                         lebar,
-                        20
-                );
+                        20);
 
-                g2.setFont(new Font("Arial", Font.BOLD, 11));
-                gambarTeksTengah(g2, "RODA PRIMA", lebar, 38);
+                g2.setFont(
+                        new Font("Arial", Font.BOLD, 11));
 
-                g2.setFont(new Font("Arial", Font.PLAIN, 8));
-                g2.drawString(lblParameter.getText(), 0, 57);
+                gambarTeksTengah(
+                        g2,
+                        "RODA PRIMA",
+                        lebar,
+                        38);
+
+                g2.setFont(
+                        new Font("Arial", Font.PLAIN, 8));
+
                 g2.drawString(
-                        "Halaman " + (pageIndex + 1) + " dari " + jumlahHalaman,
-                        (float) Math.max(0, lebar - 90),
-                        57
-                );
+                        lblParameter.getText(),
+                        0,
+                        57);
 
-                int jumlahKolom = modelTabel.getColumnCount();
-                int[] lebarKolom = hitungLebarKolom(lebar, jumlahKolom);
+                g2.drawString(
+                        "Halaman "
+                        + (pageIndex + 1)
+                        + " dari "
+                        + jumlahHalaman,
+                        (float) Math.max(0, lebar - 90),
+                        57);
+
+                int jumlahKolom =
+                        modelTabel.getColumnCount();
+
+                int[] lebarKolom =
+                        hitungLebarKolom(
+                                lebar,
+                                jumlahKolom);
+
                 int y = 70;
 
-                // Header tabel dengan judul kolom dibungkus.
                 int x = 0;
-                g2.setFont(new Font("Arial", Font.BOLD, 7));
-                g2.setColor(new java.awt.Color(225, 230, 239));
-                g2.fillRect(0, y, (int) lebar, TINGGI_HEADER);
-                g2.setColor(java.awt.Color.BLACK);
 
-                for (int kolom = 0; kolom < jumlahKolom; kolom++) {
+                g2.setFont(
+                        new Font("Arial", Font.BOLD, 7));
+
+                g2.setColor(
+                        new Color(225, 230, 239));
+
+                g2.fillRect(
+                        0,
+                        y,
+                        (int) lebar,
+                        TINGGI_HEADER);
+
+                g2.setColor(Color.BLACK);
+
+                for (int kolom = 0;
+                        kolom < jumlahKolom;
+                        kolom++) {
+
                     int w = lebarKolom[kolom];
-                    g2.drawRect(x, y, w, TINGGI_HEADER);
+
+                    g2.drawRect(
+                            x,
+                            y,
+                            w,
+                            TINGGI_HEADER);
+
                     gambarTeksBungkus(
                             g2,
                             modelTabel.getColumnName(kolom),
@@ -791,27 +1028,52 @@ public class PanelLaporan extends JPanel {
                             y + 12,
                             Math.max(4, w - 6),
                             8,
-                            3
-                    );
+                            3);
+
                     x += w;
                 }
 
-                // Isi tabel.
-                int awal = pageIndex * barisPerHalaman;
-                int akhir = Math.min(awal + barisPerHalaman, jumlahData);
+                int awal =
+                        pageIndex * barisPerHalaman;
+
+                int akhir = Math.min(
+                        awal + barisPerHalaman,
+                        jumlahData);
+
                 y += TINGGI_HEADER;
 
-                g2.setFont(new Font("Arial", Font.PLAIN, 7));
+                g2.setFont(
+                        new Font("Arial", Font.PLAIN, 7));
 
-                for (int baris = awal; baris < akhir; baris++) {
+                for (int baris = awal;
+                        baris < akhir;
+                        baris++) {
+
                     x = 0;
-                    for (int kolom = 0; kolom < jumlahKolom; kolom++) {
-                        int w = lebarKolom[kolom];
-                        g2.setColor(java.awt.Color.BLACK);
-                        g2.drawRect(x, y, w, TINGGI_BARIS);
 
-                        Object nilai = modelTabel.getValueAt(baris, kolom);
-                        String teks = nilai == null ? "" : nilai.toString();
+                    for (int kolom = 0;
+                            kolom < jumlahKolom;
+                            kolom++) {
+
+                        int w = lebarKolom[kolom];
+
+                        g2.setColor(Color.BLACK);
+
+                        g2.drawRect(
+                                x,
+                                y,
+                                w,
+                                TINGGI_BARIS);
+
+                        Object nilai =
+                                modelTabel.getValueAt(
+                                        baris,
+                                        kolom);
+
+                        String teks =
+                                nilai == null
+                                        ? ""
+                                        : nilai.toString();
 
                         gambarTeksBungkus(
                                 g2,
@@ -820,39 +1082,50 @@ public class PanelLaporan extends JPanel {
                                 y + 11,
                                 Math.max(4, w - 6),
                                 8,
-                                3
-                        );
+                                3);
+
                         x += w;
                     }
+
                     y += TINGGI_BARIS;
                 }
 
-                // Ringkasan ditampilkan di halaman terakhir.
                 if (pageIndex == jumlahHalaman - 1) {
+
                     y += 20;
-                    g2.setFont(new Font("Arial", Font.BOLD, 9));
+
+                    g2.setFont(
+                            new Font("Arial", Font.BOLD, 9));
+
                     g2.drawString(
-                            "Total Pendapatan: " + lblPendapatan.getText(),
+                            "Total Pendapatan: "
+                            + lblPendapatan.getText(),
                             0,
-                            y
-                    );
+                            y);
+
                     y += 16;
+
                     g2.drawString(
-                            "Total Denda: " + lblDenda.getText(),
+                            "Total Denda: "
+                            + lblDenda.getText(),
                             0,
-                            y
-                    );
+                            y);
                 }
 
                 return PAGE_EXISTS;
 
             } finally {
+
                 g2.dispose();
             }
         }
 
-        private int[] hitungLebarKolom(double lebar, int jumlahKolom) {
+        private int[] hitungLebarKolom(
+                double lebar,
+                int jumlahKolom) {
+
             int[] hasil = new int[jumlahKolom];
+
             int totalBobot = 0;
 
             for (int i = 0; i < jumlahKolom; i++) {
@@ -860,16 +1133,25 @@ public class PanelLaporan extends JPanel {
             }
 
             int terpakai = 0;
+
             for (int i = 0; i < jumlahKolom; i++) {
+
                 if (i == jumlahKolom - 1) {
-                    hasil[i] = (int) lebar - terpakai;
+
+                    hasil[i] =
+                            (int) lebar - terpakai;
+
                 } else {
+
                     hasil[i] = (int) Math.floor(
-                            lebar * BOBOT_KOLOM[i] / totalBobot
-                    );
+                            lebar
+                            * BOBOT_KOLOM[i]
+                            / totalBobot);
+
                     terpakai += hasil[i];
                 }
             }
+
             return hasil;
         }
 
@@ -880,12 +1162,16 @@ public class PanelLaporan extends JPanel {
                 int y) {
 
             int x = (int) (
-                    (lebar - g2.getFontMetrics().stringWidth(teks)) / 2
-            );
-            g2.drawString(teks, Math.max(0, x), y);
+                    (lebar
+                    - g2.getFontMetrics()
+                            .stringWidth(teks)) / 2);
+
+            g2.drawString(
+                    teks,
+                    Math.max(0, x),
+                    y);
         }
 
-        /** Membungkus teks menjadi maksimal beberapa baris dalam sel. */
         private void gambarTeksBungkus(
                 Graphics2D g2,
                 String teks,
@@ -899,26 +1185,47 @@ public class PanelLaporan extends JPanel {
                 return;
             }
 
-            FontMetricsWrapper metrics = new FontMetricsWrapper(g2);
             String[] kata = teks.split("\\s+");
-            StringBuilder baris = new StringBuilder();
+
+            StringBuilder baris =
+                    new StringBuilder();
+
             int jumlahBaris = 0;
 
+            FontMetrics metrics =
+                    g2.getFontMetrics();
+
             for (String kataSaatIni : kata) {
+
                 String calon = baris.length() == 0
                         ? kataSaatIni
                         : baris + " " + kataSaatIni;
 
-                if (metrics.lebar(calon) <= lebarMaks) {
+                if (metrics.stringWidth(calon)
+                        <= lebarMaks) {
+
                     baris.setLength(0);
                     baris.append(calon);
+
                 } else {
+
                     if (baris.length() > 0) {
-                        g2.drawString(baris.toString(), x, y + jumlahBaris * jarakBaris);
+
+                        g2.drawString(
+                                baris.toString(),
+                                x,
+                                y + jumlahBaris * jarakBaris);
+
                         jumlahBaris++;
                     }
+
                     baris.setLength(0);
-                    baris.append(potongKata(kataSaatIni, lebarMaks, g2));
+
+                    baris.append(
+                            potongKata(
+                                    kataSaatIni,
+                                    lebarMaks,
+                                    g2));
                 }
 
                 if (jumlahBaris >= maksimalBaris) {
@@ -926,32 +1233,33 @@ public class PanelLaporan extends JPanel {
                 }
             }
 
-            if (jumlahBaris < maksimalBaris && baris.length() > 0) {
-                g2.drawString(baris.toString(), x, y + jumlahBaris * jarakBaris);
+            if (jumlahBaris < maksimalBaris
+                    && baris.length() > 0) {
+
+                g2.drawString(
+                        baris.toString(),
+                        x,
+                        y + jumlahBaris * jarakBaris);
             }
         }
 
-        private String potongKata(String teks, int lebarMaks, Graphics2D g2) {
+        private String potongKata(
+                String teks,
+                int lebarMaks,
+                Graphics2D g2) {
+
             String hasil = teks;
+
             while (!hasil.isEmpty()
-                    && g2.getFontMetrics().stringWidth(hasil) > lebarMaks) {
-                hasil = hasil.substring(0, hasil.length() - 1);
+                    && g2.getFontMetrics()
+                            .stringWidth(hasil) > lebarMaks) {
+
+                hasil = hasil.substring(
+                        0,
+                        hasil.length() - 1);
             }
+
             return hasil;
         }
     }
-
-    /** Pembungkus sederhana untuk pengukuran lebar teks. */
-    private static class FontMetricsWrapper {
-        private final Graphics2D graphics;
-
-        FontMetricsWrapper(Graphics2D graphics) {
-            this.graphics = graphics;
-        }
-
-        int lebar(String teks) {
-            return graphics.getFontMetrics().stringWidth(teks);
-        }
-    }
-
 }
