@@ -1,15 +1,15 @@
+
 package view;
 
 import java.awt.BorderLayout;
-import java.awt.Desktop;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -19,23 +19,17 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
 import dao.PelangganDAO;
 import dao.PelangganDAOImpl;
 import model.Pelanggan;
-import util.Theme;
 import util.Validator;
 
-/**
- * Panel pengelolaan data pelanggan.
- * Menyediakan CRUD, pencarian pelanggan dengan SwingWorker,
- * dan tombol buka lokasi Google Tracking di browser.
- */
 public class PanelPelanggan extends JPanel {
 
-    private final PelangganDAO pelangganDAO = new PelangganDAOImpl();
+    private final PelangganDAO pelangganDAO =
+            new PelangganDAOImpl();
 
     private JTextField txtGoogleTracking;
     private JTextField txtNama;
@@ -43,188 +37,494 @@ public class PanelPelanggan extends JPanel {
     private JTextField txtAlamat;
     private JTextField txtCari;
 
-    private JButton btnTambah;
-    private JButton btnUbah;
-    private JButton btnHapus;
-    private JButton btnBersihkan;
-    private JButton btnBukaMaps;
-    private JButton btnCari;
-    private JButton btnTampilkan;
-
     private JTable tabel;
     private DefaultTableModel modelTabel;
 
     private int idTerpilih = -1;
 
+    private final Color NAVY = new Color(20, 33, 61);
+    private final Color NAVY_LIGHT = new Color(36, 54, 86);
+    private final Color AMBER = new Color(242, 163, 58);
+    private final Color CREAM = new Color(247, 248, 250);
+    private final Color WHITE = Color.WHITE;
+    private final Color TEXT = new Color(40, 48, 62);
+    private final Color MUTED = new Color(125, 135, 150);
+    private final Color BORDER = new Color(230, 233, 238);
+    private final Color RED = new Color(200, 70, 70);
+
     public PanelPelanggan() {
-        setLayout(new BorderLayout(12, 12));
-        setBackground(Theme.CREAM);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+
+        setLayout(new BorderLayout(0, 18));
+        setBackground(CREAM);
+
+        setBorder(BorderFactory.createEmptyBorder(
+                25, 28, 25, 28));
 
         buatTampilan();
-        muatData("");
+        muatData();
     }
 
     private void buatTampilan() {
+
+        add(buatHeader(), BorderLayout.NORTH);
+
+        JPanel isi = new JPanel(
+                new BorderLayout(0, 18));
+
+        isi.setOpaque(false);
+
+        isi.add(buatPanelForm(), BorderLayout.NORTH);
+        isi.add(buatPanelTabel(), BorderLayout.CENTER);
+
+        add(isi, BorderLayout.CENTER);
+    }
+
+    private JPanel buatHeader() {
+
+        JPanel panel = new JPanel(
+                new BorderLayout());
+
+        panel.setOpaque(false);
+
+        JPanel kiri = new JPanel();
+
+        kiri.setOpaque(false);
+
+        kiri.setLayout(new javax.swing.BoxLayout(
+                kiri,
+                javax.swing.BoxLayout.Y_AXIS));
+
         JLabel judul = new JLabel("Data Pelanggan");
-        judul.setFont(Theme.FONT_TITLE);
-        judul.setForeground(Theme.TEXT);
-        add(judul, BorderLayout.NORTH);
 
-        JPanel tengah = new JPanel(new BorderLayout(10, 10));
-        tengah.setOpaque(false);
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 25));
 
-        JPanel form = new JPanel(new GridLayout(4, 2, 10, 10));
-        form.setBackground(Theme.WHITE);
-        form.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.BORDER),
-                BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        judul.setForeground(TEXT);
+
+        JLabel deskripsi = new JLabel(
+                "Kelola informasi dan data pelanggan Roda Prima.");
+
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        deskripsi.setForeground(MUTED);
+
+        kiri.add(judul);
+        kiri.add(javax.swing.Box.createVerticalStrut(6));
+        kiri.add(deskripsi);
+
+        panel.add(kiri, BorderLayout.WEST);
+
+        return panel;
+    }
+
+    private JPanel buatPanelForm() {
+
+        JPanel panel = buatKartu();
+
+        panel.setLayout(new BorderLayout(0, 17));
+
+        panel.setBorder(BorderFactory.createEmptyBorder(
+                19, 21, 19, 21));
+
+        JLabel judul = new JLabel(
+                "Informasi Pelanggan");
+
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 15));
+
+        judul.setForeground(TEXT);
+
+        JLabel deskripsi = new JLabel(
+                "Masukkan informasi pelanggan pada kolom berikut.");
+
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 11));
+
+        deskripsi.setForeground(MUTED);
+
+        JPanel header = new JPanel();
+
+        header.setOpaque(false);
+
+        header.setLayout(new javax.swing.BoxLayout(
+                header,
+                javax.swing.BoxLayout.Y_AXIS));
+
+        header.add(judul);
+        header.add(javax.swing.Box.createVerticalStrut(5));
+        header.add(deskripsi);
 
         txtGoogleTracking = new JTextField();
         txtNama = new JTextField();
         txtNoHp = new JTextField();
         txtAlamat = new JTextField();
 
-        form.add(new JLabel("Google Tracking (Opsional)"));
-        form.add(txtGoogleTracking);
-        form.add(new JLabel("Nama Pelanggan"));
-        form.add(txtNama);
-        form.add(new JLabel("Nomor HP"));
-        form.add(txtNoHp);
-        form.add(new JLabel("Alamat"));
-        form.add(txtAlamat);
-        tengah.add(form, BorderLayout.NORTH);
+        styleField(txtGoogleTracking);
+        styleField(txtNama);
+        styleField(txtNoHp);
+        styleField(txtAlamat);
 
-        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel form = new JPanel(
+                new GridLayout(2, 2, 18, 15));
+
+        form.setOpaque(false);
+
+        form.add(buatInput(
+                "Google Tracking / Lokasi",
+                txtGoogleTracking));
+
+        form.add(buatInput(
+                "Nama Pelanggan",
+                txtNama));
+
+        form.add(buatInput(
+                "Nomor HP",
+                txtNoHp));
+
+        form.add(buatInput(
+                "Alamat",
+                txtAlamat));
+
+        JPanel tombol = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 9, 0));
+
         tombol.setOpaque(false);
 
-        btnTambah = new JButton("Tambah");
-        btnUbah = new JButton("Ubah");
-        btnHapus = new JButton("Hapus");
-        btnBersihkan = new JButton("Bersihkan");
-        btnBukaMaps = new JButton("Buka di Maps");
+        JButton btnTambah = buatTombol(
+                "Tambah", AMBER, NAVY);
+
+        JButton btnUbah = buatTombol(
+                "Ubah", NAVY, WHITE);
+
+        JButton btnHapus = buatTombol(
+                "Hapus", RED, WHITE);
+
+        JButton btnBersihkan = buatTombol(
+                "Bersihkan",
+                new Color(235, 238, 243),
+                TEXT);
+
+        JButton btnMaps = buatTombol(
+                "Buka di Maps",
+                NAVY_LIGHT,
+                WHITE);
+
+        btnTambah.addActionListener(
+                e -> tambahPelanggan());
+
+        btnUbah.addActionListener(
+                e -> ubahPelanggan());
+
+        btnHapus.addActionListener(
+                e -> hapusPelanggan());
+
+        btnBersihkan.addActionListener(
+                e -> bersihkanForm());
+
+        btnMaps.addActionListener(
+                e -> bukaMaps());
 
         tombol.add(btnTambah);
         tombol.add(btnUbah);
         tombol.add(btnHapus);
         tombol.add(btnBersihkan);
-        tombol.add(btnBukaMaps);
-        tengah.add(tombol, BorderLayout.CENTER);
+        tombol.add(btnMaps);
 
-        JPanel pencarian = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel tengah = new JPanel(
+                new BorderLayout(0, 17));
+
+        tengah.setOpaque(false);
+
+        tengah.add(form, BorderLayout.CENTER);
+        tengah.add(tombol, BorderLayout.SOUTH);
+
+        panel.add(header, BorderLayout.NORTH);
+        panel.add(tengah, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private JPanel buatInput(
+            String nama,
+            JTextField field) {
+
+        JPanel panel = new JPanel(
+                new BorderLayout(0, 7));
+
+        panel.setOpaque(false);
+
+        JLabel label = new JLabel(nama);
+
+        label.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        label.setForeground(TEXT);
+
+        field.setPreferredSize(
+                new Dimension(100, 37));
+
+        panel.add(label, BorderLayout.NORTH);
+        panel.add(field, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private JPanel buatPanelTabel() {
+
+        JPanel panel = buatKartu();
+
+        panel.setLayout(new BorderLayout(0, 15));
+
+        panel.setBorder(BorderFactory.createEmptyBorder(
+                18, 20, 18, 20));
+
+        JPanel header = new JPanel(
+                new BorderLayout());
+
+        header.setOpaque(false);
+
+        JPanel judulArea = new JPanel();
+
+        judulArea.setOpaque(false);
+
+        judulArea.setLayout(new javax.swing.BoxLayout(
+                judulArea,
+                javax.swing.BoxLayout.Y_AXIS));
+
+        JLabel judul = new JLabel(
+                "Daftar Pelanggan");
+
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 15));
+
+        judul.setForeground(TEXT);
+
+        JLabel deskripsi = new JLabel(
+                "Informasi seluruh pelanggan yang terdaftar.");
+
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 11));
+
+        deskripsi.setForeground(MUTED);
+
+        judulArea.add(judul);
+        judulArea.add(javax.swing.Box.createVerticalStrut(5));
+        judulArea.add(deskripsi);
+
+        JPanel pencarian = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 8, 0));
+
         pencarian.setOpaque(false);
 
-        txtCari = new JTextField(25);
-        btnCari = new JButton("Cari");
-        btnTampilkan = new JButton("Tampilkan Semua");
+        txtCari = new JTextField();
 
-        pencarian.add(new JLabel("Cari Nama / Tracking:"));
+        txtCari.setPreferredSize(
+                new Dimension(200, 36));
+
+        styleField(txtCari);
+
+        txtCari.setToolTipText(
+                "Cari nama atau Google Tracking pelanggan");
+
+        JButton btnCari = buatTombol(
+                "Cari", NAVY, WHITE);
+
+        JButton btnSemua = buatTombol(
+                "Tampilkan Semua",
+                new Color(235, 238, 243),
+                TEXT);
+
+        btnCari.addActionListener(
+                e -> cariPelanggan());
+
+        txtCari.addActionListener(
+                e -> cariPelanggan());
+
+        btnSemua.addActionListener(e -> {
+            txtCari.setText("");
+            muatData();
+        });
+
         pencarian.add(txtCari);
         pencarian.add(btnCari);
-        pencarian.add(btnTampilkan);
-        tengah.add(pencarian, BorderLayout.SOUTH);
+        pencarian.add(btnSemua);
 
-        add(tengah, BorderLayout.CENTER);
+        header.add(judulArea, BorderLayout.WEST);
+        header.add(pencarian, BorderLayout.EAST);
 
-        String[] kolom = {"ID", "Google Tracking", "Nama", "Nomor HP", "Alamat"};
-        modelTabel = new DefaultTableModel(kolom, 0) {
+        String[] kolom = {
+            "ID",
+            "Google Tracking / Lokasi",
+            "Nama Pelanggan",
+            "Nomor HP",
+            "Alamat"
+        };
+
+        modelTabel = new DefaultTableModel(
+                kolom, 0) {
+
             @Override
-            public boolean isCellEditable(int row, int column) {
+            public boolean isCellEditable(
+                    int row, int column) {
                 return false;
             }
         };
 
         tabel = new JTable(modelTabel);
-        tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabel.setRowHeight(25);
-        tabel.getTableHeader().setReorderingAllowed(false);
 
-        JPanel panelTabel = new JPanel(new BorderLayout());
-        panelTabel.setBackground(Theme.WHITE);
-        panelTabel.setBorder(BorderFactory.createTitledBorder("Daftar Pelanggan"));
-        panelTabel.add(new JScrollPane(tabel), BorderLayout.CENTER);
-        panelTabel.setPreferredSize(new java.awt.Dimension(0, 230));
-        add(panelTabel, BorderLayout.SOUTH);
+        aturTabel();
 
-        btnTambah.addActionListener(e -> tambahPelanggan());
-        btnUbah.addActionListener(e -> ubahPelanggan());
-        btnHapus.addActionListener(e -> hapusPelanggan());
-        btnBersihkan.addActionListener(e -> bersihkanForm());
-        btnBukaMaps.addActionListener(e -> bukaDiMaps());
-        btnCari.addActionListener(e -> cariPelanggan());
-        btnTampilkan.addActionListener(e -> {
-            txtCari.setText("");
-            muatData("");
-        });
-        txtCari.addActionListener(e -> cariPelanggan());
+        JScrollPane scroll = new JScrollPane(tabel);
+
+        scroll.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+
+        scroll.getViewport().setBackground(WHITE);
+
+        panel.add(header, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
 
         tabel.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 isiFormDariTabel();
             }
         });
+
+        return panel;
     }
 
-    private void setLoading(boolean loading) {
-        btnTambah.setEnabled(!loading);
-        btnUbah.setEnabled(!loading);
-        btnHapus.setEnabled(!loading);
-        btnBukaMaps.setEnabled(!loading);
-        btnCari.setEnabled(!loading);
-        btnTampilkan.setEnabled(!loading);
+    private void aturTabel() {
+
+        tabel.setRowHeight(39);
+
+        tabel.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        tabel.setForeground(TEXT);
+        tabel.setBackground(WHITE);
+        tabel.setGridColor(BORDER);
+        tabel.setShowVerticalLines(false);
+        tabel.setShowHorizontalLines(true);
+
+        tabel.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION);
+
+        tabel.setSelectionBackground(
+                new Color(255, 239, 210));
+
+        tabel.setSelectionForeground(TEXT);
+        tabel.setFillsViewportHeight(true);
+
+        tabel.setAutoResizeMode(
+                JTable.AUTO_RESIZE_ALL_COLUMNS);
+
+        tabel.getTableHeader().setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        tabel.getTableHeader().setBackground(NAVY);
+        tabel.getTableHeader().setForeground(WHITE);
+
+        tabel.getTableHeader().setPreferredSize(
+                new Dimension(0, 40));
+
+        tabel.getTableHeader().setReorderingAllowed(false);
+
+        tabel.getColumnModel().getColumn(0).setPreferredWidth(45);
+        tabel.getColumnModel().getColumn(1).setPreferredWidth(180);
+        tabel.getColumnModel().getColumn(2).setPreferredWidth(180);
+        tabel.getColumnModel().getColumn(3).setPreferredWidth(130);
+        tabel.getColumnModel().getColumn(4).setPreferredWidth(250);
     }
 
-    private void muatData(String kataKunci) {
-        setLoading(true);
-        new SwingWorker<List<Pelanggan>, Void>() {
-            @Override
-            protected List<Pelanggan> doInBackground() throws Exception {
-                return kataKunci.isEmpty()
-                        ? pelangganDAO.semua()
-                        : pelangganDAO.cari(kataKunci);
-            }
+    private JPanel buatKartu() {
 
-            @Override
-            protected void done() {
-                setLoading(false);
-                try {
-                    tampilkanData(get());
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                } catch (ExecutionException ex) {
-                    Throwable cause = ex.getCause();
-                    if (cause instanceof SQLException sqlEx) {
-                        tampilkanError(sqlEx);
-                    } else {
-                        JOptionPane.showMessageDialog(
-                                PanelPelanggan.this,
-                                "Gagal memuat data: " + cause.getMessage(),
-                                "Kesalahan",
-                                JOptionPane.ERROR_MESSAGE);
-                    }
-                }
-            }
-        }.execute();
+        JPanel panel = new JPanel();
+
+        panel.setBackground(WHITE);
+
+        panel.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+
+        return panel;
+    }
+
+    private void styleField(JTextField field) {
+
+        field.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        field.setForeground(TEXT);
+        field.setBackground(WHITE);
+
+        field.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                7, 10, 7, 10)));
+    }
+
+    private JButton buatTombol(
+            String teks,
+            Color background,
+            Color foreground) {
+
+        JButton tombol = new JButton(teks);
+
+        tombol.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        tombol.setBackground(background);
+        tombol.setForeground(foreground);
+        tombol.setFocusPainted(false);
+
+        tombol.setBorder(
+                BorderFactory.createEmptyBorder(
+                        10, 16, 10, 16));
+
+        tombol.setCursor(
+                new java.awt.Cursor(
+                        java.awt.Cursor.HAND_CURSOR));
+
+        return tombol;
+    }
+
+    private void muatData() {
+
+        try {
+
+            tampilkanData(pelangganDAO.semua());
+
+        } catch (SQLException e) {
+
+            tampilkanError(e);
+        }
     }
 
     private void tampilkanData(List<Pelanggan> daftar) {
+
         modelTabel.setRowCount(0);
+
         for (Pelanggan p : daftar) {
-            modelTabel.addRow(new Object[] {
+
+            modelTabel.addRow(new Object[]{
                 p.getIdPelanggan(),
-                p.getGoogleTracking() == null ? "" : p.getGoogleTracking(),
+                p.getGoogleTracking(),
                 p.getNama(),
                 p.getNoHp(),
                 p.getAlamat()
             });
         }
+
         idTerpilih = -1;
     }
 
     private void tambahPelanggan() {
+
         if (!validasiForm()) {
             return;
         }
+
         Pelanggan pelanggan = new Pelanggan(
                 txtGoogleTracking.getText().trim(),
                 txtNama.getText().trim(),
@@ -232,23 +532,37 @@ public class PanelPelanggan extends JPanel {
                 txtAlamat.getText().trim());
 
         try {
+
             pelangganDAO.tambah(pelanggan);
-            JOptionPane.showMessageDialog(this, "Data pelanggan berhasil ditambahkan.");
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Data pelanggan berhasil ditambahkan.",
+                    "Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE);
+
             bersihkanForm();
-            muatData(txtCari.getText().trim());
+            muatData();
+
         } catch (SQLException e) {
+
             tampilkanError(e);
         }
     }
 
     private void ubahPelanggan() {
+
         if (idTerpilih == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih data pelanggan yang ingin diubah.");
+
+            pesan("Pilih data pelanggan yang ingin diubah.");
+
             return;
         }
+
         if (!validasiForm()) {
             return;
         }
+
         Pelanggan pelanggan = new Pelanggan(
                 idTerpilih,
                 txtGoogleTracking.getText().trim(),
@@ -257,135 +571,235 @@ public class PanelPelanggan extends JPanel {
                 txtAlamat.getText().trim());
 
         try {
+
             pelangganDAO.ubah(pelanggan);
-            JOptionPane.showMessageDialog(this, "Data pelanggan berhasil diubah.");
+
+            pesan("Data pelanggan berhasil diubah.");
+
             bersihkanForm();
-            muatData(txtCari.getText().trim());
+            muatData();
+
         } catch (SQLException e) {
+
             tampilkanError(e);
         }
     }
 
     private void hapusPelanggan() {
+
         if (idTerpilih == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih data pelanggan yang ingin dihapus.");
+
+            pesan("Pilih data pelanggan yang ingin dihapus.");
+
             return;
         }
+
         int pilihan = JOptionPane.showConfirmDialog(
                 this,
                 "Apakah Anda yakin ingin menghapus pelanggan ini?",
                 "Konfirmasi Hapus",
-                JOptionPane.YES_NO_OPTION);
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
         if (pilihan != JOptionPane.YES_OPTION) {
             return;
         }
 
         try {
+
             pelangganDAO.hapus(idTerpilih);
-            JOptionPane.showMessageDialog(this, "Data pelanggan berhasil dihapus.");
+
+            pesan("Data pelanggan berhasil dihapus.");
+
             bersihkanForm();
-            muatData(txtCari.getText().trim());
+            muatData();
+
         } catch (SQLException e) {
+
             tampilkanError(e);
         }
     }
 
-    private void bukaDiMaps() {
-        String tracking = txtGoogleTracking.getText().trim();
-        String alamat = txtAlamat.getText().trim();
+    private void cariPelanggan() {
+
+        String kataKunci = txtCari.getText().trim();
 
         try {
-            String targetUrl;
-            if (tracking.startsWith("http://") || tracking.startsWith("https://")) {
-                targetUrl = tracking;
-            } else if (!tracking.isEmpty()) {
-                String query = URLEncoder.encode(tracking, StandardCharsets.UTF_8);
-                targetUrl = "https://www.google.com/maps/search/?api=1&query=" + query;
-            } else if (!alamat.isEmpty()) {
-                String query = URLEncoder.encode(alamat, StandardCharsets.UTF_8);
-                targetUrl = "https://www.google.com/maps/search/?api=1&query=" + query;
-            } else {
-                JOptionPane.showMessageDialog(this, "Pilih data pelanggan atau isi Alamat terlebih dahulu.");
-                return;
-            }
 
-            Desktop.getDesktop().browse(new URI(targetUrl));
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal membuka Google Maps: " + ex.getMessage(),
-                    "Kesalahan",
-                    JOptionPane.ERROR_MESSAGE);
+            tampilkanData(
+                    kataKunci.isEmpty()
+                    ? pelangganDAO.semua()
+                    : pelangganDAO.cari(kataKunci));
+
+        } catch (SQLException e) {
+
+            tampilkanError(e);
         }
-    }
-
-    private void cariPelanggan() {
-        muatData(txtCari.getText().trim());
     }
 
     private void isiFormDariTabel() {
+
         int baris = tabel.getSelectedRow();
+
         if (baris == -1) {
             return;
         }
-        idTerpilih = Integer.parseInt(modelTabel.getValueAt(baris, 0).toString());
-        Object nilaiTracking = modelTabel.getValueAt(baris, 1);
-        txtGoogleTracking.setText(nilaiTracking == null ? "" : nilaiTracking.toString());
-        txtNama.setText(modelTabel.getValueAt(baris, 2).toString());
-        txtNoHp.setText(modelTabel.getValueAt(baris, 3).toString());
-        txtAlamat.setText(modelTabel.getValueAt(baris, 4).toString());
+
+        int barisModel =
+                tabel.convertRowIndexToModel(baris);
+
+        idTerpilih = Integer.parseInt(
+                modelTabel.getValueAt(
+                        barisModel, 0).toString());
+
+        txtGoogleTracking.setText(
+                modelTabel.getValueAt(
+                        barisModel, 1).toString());
+
+        txtNama.setText(
+                modelTabel.getValueAt(
+                        barisModel, 2).toString());
+
+        txtNoHp.setText(
+                modelTabel.getValueAt(
+                        barisModel, 3).toString());
+
+        txtAlamat.setText(
+                modelTabel.getValueAt(
+                        barisModel, 4).toString());
     }
 
     private boolean validasiForm() {
-        String tracking = txtGoogleTracking.getText().trim();
+
+        String googleTracking =
+                txtGoogleTracking.getText().trim();
+
         String nama = txtNama.getText().trim();
+
         String noHp = txtNoHp.getText().trim();
+
         String alamat = txtAlamat.getText().trim();
 
-        if (!Validator.wajibDiisi(nama)
+        if (!Validator.wajibDiisi(googleTracking)
+                || !Validator.wajibDiisi(nama)
                 || !Validator.wajibDiisi(noHp)
                 || !Validator.wajibDiisi(alamat)) {
-            JOptionPane.showMessageDialog(this, "Nama, Nomor HP, dan Alamat wajib diisi.");
+
+            pesan("Semua data pelanggan wajib diisi.");
+
             return false;
         }
-        if (tracking.length() > 255) {
-            JOptionPane.showMessageDialog(this, "Google Tracking maksimal 255 karakter.");
+
+        if (!Validator.googleTrackingValid(googleTracking)) {
+
+            pesan("Data Google Tracking atau lokasi tidak valid.");
+
             txtGoogleTracking.requestFocus();
+
             return false;
         }
+
         if (nama.length() > 80) {
-            JOptionPane.showMessageDialog(this, "Nama maksimal 80 karakter.");
+
+            pesan("Nama maksimal 80 karakter.");
+
             txtNama.requestFocus();
+
             return false;
         }
+
         if (!Validator.noHpValid(noHp)) {
-            JOptionPane.showMessageDialog(this, "Nomor HP harus berupa angka dan maksimal 15 digit.");
+
+            pesan(
+                    "Nomor HP harus berupa angka "
+                    + "dan maksimal 15 digit.");
+
             txtNoHp.requestFocus();
+
             return false;
         }
+
         if (alamat.length() > 200) {
-            JOptionPane.showMessageDialog(this, "Alamat maksimal 200 karakter.");
+
+            pesan("Alamat maksimal 200 karakter.");
+
             txtAlamat.requestFocus();
+
             return false;
         }
+
         return true;
     }
 
+    private void bukaMaps() {
+
+        String alamat = txtAlamat.getText().trim();
+
+        if (alamat.isEmpty()) {
+
+            pesan("Masukkan alamat pelanggan terlebih dahulu.");
+
+            txtAlamat.requestFocus();
+
+            return;
+        }
+
+        try {
+
+            String url =
+                    "https://www.google.com/maps/search/?api=1&query="
+                    + java.net.URLEncoder.encode(
+                            alamat,
+                            java.nio.charset.StandardCharsets.UTF_8);
+
+            java.awt.Desktop.getDesktop().browse(
+                    new java.net.URI(url));
+
+        } catch (Exception e) {
+
+            pesan("Gagal membuka Google Maps: "
+                    + e.getMessage());
+        }
+    }
+
     private void bersihkanForm() {
+
         txtGoogleTracking.setText("");
         txtNama.setText("");
         txtNoHp.setText("");
         txtAlamat.setText("");
+
         idTerpilih = -1;
+
         tabel.clearSelection();
+
         txtGoogleTracking.requestFocus();
     }
 
+    private void pesan(String teks) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                teks,
+                "Informasi Pelanggan",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
     private void tampilkanError(SQLException e) {
+
         String pesan = e.getMessage();
-        if (e.getErrorCode() == 1451) {
-            pesan = "Pelanggan tidak dapat dihapus karena masih memiliki data transaksi penyewaan.";
+
+        if (e.getErrorCode() == 1062) {
+
+            pesan = "Data Google Tracking tersebut sudah terdaftar. "
+                    + "Gunakan data yang berbeda.";
+
+        } else if (e.getErrorCode() == 1451) {
+
+            pesan = "Pelanggan tidak dapat dihapus karena "
+                    + "masih memiliki data transaksi penyewaan.";
         }
+
         JOptionPane.showMessageDialog(
                 this,
                 "Terjadi kesalahan database:\n" + pesan,
