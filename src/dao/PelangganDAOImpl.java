@@ -1,4 +1,3 @@
-
 package dao;
 
 import java.sql.Connection;
@@ -41,7 +40,7 @@ public class PelangganDAOImpl implements PelangganDAO {
         List<Pelanggan> daftar = new ArrayList<>();
 
         String sql = "SELECT * FROM pelanggan "
-                   + "WHERE nama LIKE ? OR nik LIKE ? "
+                   + "WHERE nama LIKE ? OR google_tracking LIKE ? "
                    + "ORDER BY id_pelanggan DESC";
 
         try (Connection conn = Koneksi.getConnection();
@@ -67,13 +66,13 @@ public class PelangganDAOImpl implements PelangganDAO {
     public void tambah(Pelanggan pelanggan) throws SQLException {
 
         String sql = "INSERT INTO pelanggan "
-                   + "(nik, nama, no_hp, alamat) "
+                   + "(google_tracking, nama, no_hp, alamat) "
                    + "VALUES (?, ?, ?, ?)";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, pelanggan.getNik());
+            ps.setString(1, pelanggan.getGoogleTracking());
             ps.setString(2, pelanggan.getNama());
             ps.setString(3, pelanggan.getNoHp());
             ps.setString(4, pelanggan.getAlamat());
@@ -86,13 +85,13 @@ public class PelangganDAOImpl implements PelangganDAO {
     public void ubah(Pelanggan pelanggan) throws SQLException {
 
         String sql = "UPDATE pelanggan SET "
-                   + "nik = ?, nama = ?, no_hp = ?, alamat = ? "
+                   + "google_tracking = ?, nama = ?, no_hp = ?, alamat = ? "
                    + "WHERE id_pelanggan = ?";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, pelanggan.getNik());
+            ps.setString(1, pelanggan.getGoogleTracking());
             ps.setString(2, pelanggan.getNama());
             ps.setString(3, pelanggan.getNoHp());
             ps.setString(4, pelanggan.getAlamat());
@@ -121,7 +120,7 @@ public class PelangganDAOImpl implements PelangganDAO {
 
         return new Pelanggan(
             rs.getInt("id_pelanggan"),
-            rs.getString("nik"),
+            rs.getString("google_tracking"),
             rs.getString("nama"),
             rs.getString("no_hp"),
             rs.getString("alamat")

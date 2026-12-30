@@ -1,4 +1,3 @@
-
 package model;
 
 /**
@@ -9,32 +8,32 @@ package model;
 public class Pelanggan {
 
     private int idPelanggan;
-    private String nik;
+    private String googleTracking;
     private String nama;
     private String noHp;
     private String alamat;
 
     public Pelanggan(
             int idPelanggan,
-            String nik,
+            String googleTracking,
             String nama,
             String noHp,
             String alamat) {
 
         this.idPelanggan = idPelanggan;
-        this.nik = nik;
+        this.googleTracking = googleTracking;
         this.nama = nama;
         this.noHp = noHp;
         this.alamat = alamat;
     }
 
     public Pelanggan(
-            String nik,
+            String googleTracking,
             String nama,
             String noHp,
             String alamat) {
 
-        this(0, nik, nama, noHp, alamat);
+        this(0, googleTracking, nama, noHp, alamat);
     }
 
     public int getIdPelanggan() {
@@ -45,12 +44,12 @@ public class Pelanggan {
         this.idPelanggan = idPelanggan;
     }
 
-    public String getNik() {
-        return nik;
+    public String getGoogleTracking() {
+        return googleTracking;
     }
 
-    public void setNik(String nik) {
-        this.nik = nik;
+    public void setGoogleTracking(String googleTracking) {
+        this.googleTracking = googleTracking;
     }
 
     public String getNama() {

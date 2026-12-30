@@ -69,7 +69,7 @@ INSERT INTO `kendaraan` (`id_kendaraan`, `plat`, `merek`, `jenis`, `harga_per_ha
 
 CREATE TABLE `pelanggan` (
   `id_pelanggan` int NOT NULL,
-  `nik` char(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `google_tracking` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `nama` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
   `no_hp` varchar(15) COLLATE utf8mb4_unicode_ci NOT NULL,
   `alamat` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL
@@ -79,10 +79,12 @@ CREATE TABLE `pelanggan` (
 -- Dumping data for table `pelanggan`
 --
 
-INSERT INTO `pelanggan` (`id_pelanggan`, `nik`, `nama`, `no_hp`, `alamat`) VALUES
-(1, '3273010101900001', 'Rizky Pratama', '081200000001', 'Jl. Dago No. 10, Bandung'),
-(2, '3273010202910002', 'Sinta Maharani', '081200000002', 'Jl. Setiabudi No. 22, Bandung'),
-(3, '3273010303920003', 'Budi Hartono', '081200000003', 'Jl. Cihampelas No. 5, Bandung');
+INSERT INTO `pelanggan` (`id_pelanggan`, `google_tracking`, `nama`, `no_hp`, `alamat`) VALUES
+(1, 'The Trans Luxury Hotel Bandung', 'Rizky Pratama', '081200000001', 'Jl. Dago No. 10, Bandung'),
+(2, 'Tebing Keraton Bandung', 'Sinta Maharani', '081200000002', 'Jl. Setiabudi No. 22, Bandung'),
+(3, 'Trans Studio Bandung', 'Budi Hartono', '081200000003', 'Jl. Cihampelas No. 5, Bandung'),
+(4, 'Farm House Susu Lembang', 'Ahmad Tajudin', '081200000041', 'Jl. Gegerkalong No. 24, Bandung');
+
 
 -- --------------------------------------------------------
 
@@ -176,8 +178,7 @@ ALTER TABLE `kendaraan`
 -- Indexes for table `pelanggan`
 --
 ALTER TABLE `pelanggan`
-  ADD PRIMARY KEY (`id_pelanggan`),
-  ADD UNIQUE KEY `nik` (`nik`);
+  ADD PRIMARY KEY (`id_pelanggan`);
 
 --
 -- Indexes for table `pengembalian`

@@ -158,7 +158,7 @@ public class PanelPenyewaan extends JPanel {
 
         JComboBox<String> cbPelanggan = new JComboBox<>();
         for (Pelanggan p : pelanggan) {
-            cbPelanggan.addItem(p.getNama() + " - " + p.getNik());
+            cbPelanggan.addItem(p.getNama() + " - " + p.getNoHp());
         }
 
         JTextField txtSewa = new JTextField(LocalDate.now().toString());

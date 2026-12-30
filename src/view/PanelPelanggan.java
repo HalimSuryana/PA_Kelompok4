@@ -1,8 +1,12 @@
 package view;
 
 import java.awt.BorderLayout;
+import java.awt.Desktop;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -26,13 +30,14 @@ import util.Validator;
 
 /**
  * Panel pengelolaan data pelanggan.
- * Menyediakan CRUD dan pencarian pelanggan dengan SwingWorker.
+ * Menyediakan CRUD, pencarian pelanggan dengan SwingWorker,
+ * dan tombol buka lokasi Google Tracking di browser.
  */
 public class PanelPelanggan extends JPanel {
 
     private final PelangganDAO pelangganDAO = new PelangganDAOImpl();
 
-    private JTextField txtNik;
+    private JTextField txtGoogleTracking;
     private JTextField txtNama;
     private JTextField txtNoHp;
     private JTextField txtAlamat;
@@ -42,6 +47,7 @@ public class PanelPelanggan extends JPanel {
     private JButton btnUbah;
     private JButton btnHapus;
     private JButton btnBersihkan;
+    private JButton btnBukaMaps;
     private JButton btnCari;
     private JButton btnTampilkan;
 
@@ -74,13 +80,13 @@ public class PanelPelanggan extends JPanel {
                 BorderFactory.createLineBorder(Theme.BORDER),
                 BorderFactory.createEmptyBorder(14, 14, 14, 14)));
 
-        txtNik = new JTextField();
+        txtGoogleTracking = new JTextField();
         txtNama = new JTextField();
         txtNoHp = new JTextField();
         txtAlamat = new JTextField();
 
-        form.add(new JLabel("NIK (16 Digit)"));
-        form.add(txtNik);
+        form.add(new JLabel("Google Tracking (Opsional)"));
+        form.add(txtGoogleTracking);
         form.add(new JLabel("Nama Pelanggan"));
         form.add(txtNama);
         form.add(new JLabel("Nomor HP"));
@@ -96,11 +102,13 @@ public class PanelPelanggan extends JPanel {
         btnUbah = new JButton("Ubah");
         btnHapus = new JButton("Hapus");
         btnBersihkan = new JButton("Bersihkan");
+        btnBukaMaps = new JButton("Buka di Maps");
 
         tombol.add(btnTambah);
         tombol.add(btnUbah);
         tombol.add(btnHapus);
         tombol.add(btnBersihkan);
+        tombol.add(btnBukaMaps);
         tengah.add(tombol, BorderLayout.CENTER);
 
         JPanel pencarian = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -110,7 +118,7 @@ public class PanelPelanggan extends JPanel {
         btnCari = new JButton("Cari");
         btnTampilkan = new JButton("Tampilkan Semua");
 
-        pencarian.add(new JLabel("Cari Nama / NIK:"));
+        pencarian.add(new JLabel("Cari Nama / Tracking:"));
         pencarian.add(txtCari);
         pencarian.add(btnCari);
         pencarian.add(btnTampilkan);
@@ -118,7 +126,7 @@ public class PanelPelanggan extends JPanel {
 
         add(tengah, BorderLayout.CENTER);
 
-        String[] kolom = {"ID", "NIK", "Nama", "Nomor HP", "Alamat"};
+        String[] kolom = {"ID", "Google Tracking", "Nama", "Nomor HP", "Alamat"};
         modelTabel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -142,6 +150,7 @@ public class PanelPelanggan extends JPanel {
         btnUbah.addActionListener(e -> ubahPelanggan());
         btnHapus.addActionListener(e -> hapusPelanggan());
         btnBersihkan.addActionListener(e -> bersihkanForm());
+        btnBukaMaps.addActionListener(e -> bukaDiMaps());
         btnCari.addActionListener(e -> cariPelanggan());
         btnTampilkan.addActionListener(e -> {
             txtCari.setText("");
@@ -160,6 +169,7 @@ public class PanelPelanggan extends JPanel {
         btnTambah.setEnabled(!loading);
         btnUbah.setEnabled(!loading);
         btnHapus.setEnabled(!loading);
+        btnBukaMaps.setEnabled(!loading);
         btnCari.setEnabled(!loading);
         btnTampilkan.setEnabled(!loading);
     }
@@ -202,7 +212,7 @@ public class PanelPelanggan extends JPanel {
         for (Pelanggan p : daftar) {
             modelTabel.addRow(new Object[] {
                 p.getIdPelanggan(),
-                p.getNik(),
+                p.getGoogleTracking() == null ? "" : p.getGoogleTracking(),
                 p.getNama(),
                 p.getNoHp(),
                 p.getAlamat()
@@ -216,7 +226,7 @@ public class PanelPelanggan extends JPanel {
             return;
         }
         Pelanggan pelanggan = new Pelanggan(
-                txtNik.getText().trim(),
+                txtGoogleTracking.getText().trim(),
                 txtNama.getText().trim(),
                 txtNoHp.getText().trim(),
                 txtAlamat.getText().trim());
@@ -241,7 +251,7 @@ public class PanelPelanggan extends JPanel {
         }
         Pelanggan pelanggan = new Pelanggan(
                 idTerpilih,
-                txtNik.getText().trim(),
+                txtGoogleTracking.getText().trim(),
                 txtNama.getText().trim(),
                 txtNoHp.getText().trim(),
                 txtAlamat.getText().trim());
@@ -280,6 +290,35 @@ public class PanelPelanggan extends JPanel {
         }
     }
 
+    private void bukaDiMaps() {
+        String tracking = txtGoogleTracking.getText().trim();
+        String alamat = txtAlamat.getText().trim();
+
+        try {
+            String targetUrl;
+            if (tracking.startsWith("http://") || tracking.startsWith("https://")) {
+                targetUrl = tracking;
+            } else if (!tracking.isEmpty()) {
+                String query = URLEncoder.encode(tracking, StandardCharsets.UTF_8);
+                targetUrl = "https://www.google.com/maps/search/?api=1&query=" + query;
+            } else if (!alamat.isEmpty()) {
+                String query = URLEncoder.encode(alamat, StandardCharsets.UTF_8);
+                targetUrl = "https://www.google.com/maps/search/?api=1&query=" + query;
+            } else {
+                JOptionPane.showMessageDialog(this, "Pilih data pelanggan atau isi Alamat terlebih dahulu.");
+                return;
+            }
+
+            Desktop.getDesktop().browse(new URI(targetUrl));
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal membuka Google Maps: " + ex.getMessage(),
+                    "Kesalahan",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void cariPelanggan() {
         muatData(txtCari.getText().trim());
     }
@@ -290,28 +329,28 @@ public class PanelPelanggan extends JPanel {
             return;
         }
         idTerpilih = Integer.parseInt(modelTabel.getValueAt(baris, 0).toString());
-        txtNik.setText(modelTabel.getValueAt(baris, 1).toString());
+        Object nilaiTracking = modelTabel.getValueAt(baris, 1);
+        txtGoogleTracking.setText(nilaiTracking == null ? "" : nilaiTracking.toString());
         txtNama.setText(modelTabel.getValueAt(baris, 2).toString());
         txtNoHp.setText(modelTabel.getValueAt(baris, 3).toString());
         txtAlamat.setText(modelTabel.getValueAt(baris, 4).toString());
     }
 
     private boolean validasiForm() {
-        String nik = txtNik.getText().trim();
+        String tracking = txtGoogleTracking.getText().trim();
         String nama = txtNama.getText().trim();
         String noHp = txtNoHp.getText().trim();
         String alamat = txtAlamat.getText().trim();
 
-        if (!Validator.wajibDiisi(nik)
-                || !Validator.wajibDiisi(nama)
+        if (!Validator.wajibDiisi(nama)
                 || !Validator.wajibDiisi(noHp)
                 || !Validator.wajibDiisi(alamat)) {
-            JOptionPane.showMessageDialog(this, "Semua data pelanggan wajib diisi.");
+            JOptionPane.showMessageDialog(this, "Nama, Nomor HP, dan Alamat wajib diisi.");
             return false;
         }
-        if (!Validator.nikValid(nik)) {
-            JOptionPane.showMessageDialog(this, "NIK harus terdiri dari 16 digit angka.");
-            txtNik.requestFocus();
+        if (tracking.length() > 255) {
+            JOptionPane.showMessageDialog(this, "Google Tracking maksimal 255 karakter.");
+            txtGoogleTracking.requestFocus();
             return false;
         }
         if (nama.length() > 80) {
@@ -333,20 +372,18 @@ public class PanelPelanggan extends JPanel {
     }
 
     private void bersihkanForm() {
-        txtNik.setText("");
+        txtGoogleTracking.setText("");
         txtNama.setText("");
         txtNoHp.setText("");
         txtAlamat.setText("");
         idTerpilih = -1;
         tabel.clearSelection();
-        txtNik.requestFocus();
+        txtGoogleTracking.requestFocus();
     }
 
     private void tampilkanError(SQLException e) {
         String pesan = e.getMessage();
-        if (e.getErrorCode() == 1062) {
-            pesan = "NIK tersebut sudah terdaftar. Gunakan NIK yang berbeda.";
-        } else if (e.getErrorCode() == 1451) {
+        if (e.getErrorCode() == 1451) {
             pesan = "Pelanggan tidak dapat dihapus karena masih memiliki data transaksi penyewaan.";
         }
         JOptionPane.showMessageDialog(

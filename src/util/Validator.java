@@ -23,8 +23,8 @@ public class Validator {
         }
     }
 
-    public static boolean nikValid(String nik) {
-        return nik != null && nik.matches("[0-9]{16}");
+    public static boolean googleTrackingValid(String url) {
+        return true; // bebas: boleh kosong, link URL, koordinat, atau teks lokasi
     }
 
     public static boolean noHpValid(String noHp) {
