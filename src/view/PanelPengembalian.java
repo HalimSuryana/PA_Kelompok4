@@ -6,6 +6,9 @@ import dao.PenyewaanDAOImpl;
 import dao.PengembalianDAO;
 import dao.PengembalianDAOImpl;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -27,10 +30,6 @@ import model.Penyewaan;
 import service.PengembalianService;
 import util.Theme;
 
-/**
- * Panel untuk mencari penyewaan aktif dan memproses
- * pengembalian kendaraan.
- */
 public class PanelPengembalian extends JPanel {
 
     private final PenyewaanDAO penyewaanDAO =
@@ -42,9 +41,17 @@ public class PanelPengembalian extends JPanel {
     private final PengembalianService service =
             new PengembalianService(pengembalianDAO);
 
+    private final Color NAVY = new Color(20, 33, 61);
+    private final Color AMBER = new Color(242, 163, 58);
+    private final Color WHITE = Color.WHITE;
+    private final Color TEXT = new Color(40, 48, 62);
+    private final Color MUTED = new Color(125, 135, 150);
+    private final Color BORDER = new Color(230, 233, 238);
+    private final Color CREAM = new Color(247, 248, 250);
+
     private final DefaultTableModel modelTabel =
             new DefaultTableModel(
-                    new String[] {
+                    new String[]{
                         "ID Sewa",
                         "Pelanggan",
                         "Kendaraan",
@@ -60,73 +67,82 @@ public class PanelPengembalian extends JPanel {
     };
 
     private final JTable tabel = new JTable(modelTabel);
-
     private final JTextField txtCari = new JTextField();
 
     public PanelPengembalian() {
 
-        setLayout(new BorderLayout(12, 12));
-        setBackground(Theme.CREAM);
+        setLayout(new BorderLayout(0, 20));
+        setBackground(CREAM);
 
         setBorder(BorderFactory.createEmptyBorder(
-                24, 28, 24, 28));
+                25, 28, 25, 28));
 
-        // Judul panel
-        JLabel judul = new JLabel("Pengembalian Kendaraan");
-        judul.setFont(Theme.FONT_TITLE);
-        judul.setForeground(Theme.TEXT);
-
-        // Tombol proses pengembalian
         RoundedButton btnProses = new RoundedButton(
                 "Proses Pengembalian",
-                Theme.AMBER,
-                Theme.AMBER,
-                Theme.NAVY);
+                AMBER,
+                AMBER,
+                NAVY);
+
+        btnProses.setFont(
+                new Font("SansSerif", Font.BOLD, 12));
+
+        btnProses.setPreferredSize(
+                new Dimension(190, 42));
 
         btnProses.addActionListener(
                 e -> bukaFormPengembalian());
 
-        JPanel atas = new JPanel(new BorderLayout());
-        atas.setOpaque(false);
+        JPanel judulArea = new JPanel();
 
-        atas.add(judul, BorderLayout.WEST);
-        atas.add(btnProses, BorderLayout.EAST);
+        judulArea.setOpaque(false);
 
-        // Panel pencarian
-        JPanel panelCari = new JPanel(new BorderLayout(8, 8));
-        panelCari.setOpaque(false);
+        judulArea.setLayout(
+                new javax.swing.BoxLayout(
+                        judulArea,
+                        javax.swing.BoxLayout.Y_AXIS));
 
-        JLabel lblCari = new JLabel(
-                "Cari Nama Pelanggan / Plat Kendaraan:");
+        JLabel judul = new JLabel(
+                "Manajemen Pengembalian");
 
-        lblCari.setForeground(Theme.TEXT);
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 25));
 
-        txtCari.setToolTipText(
-                "Masukkan nama pelanggan atau plat kendaraan");
+        judul.setForeground(TEXT);
 
-        txtCari.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.TEXT),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+        JLabel deskripsi = new JLabel(
+                "Kelola pengembalian kendaraan dan perhitungan denda.");
 
-        panelCari.add(lblCari, BorderLayout.WEST);
-        panelCari.add(txtCari, BorderLayout.CENTER);
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
 
-        // Bagian atas panel
-        JPanel bagianAtas = new JPanel(new GridLayout(2, 1, 0, 12));
+        deskripsi.setForeground(MUTED);
+
+        judulArea.add(judul);
+        judulArea.add(
+                javax.swing.Box.createVerticalStrut(6));
+        judulArea.add(deskripsi);
+
+        JPanel header = new JPanel(new BorderLayout());
+
+        header.setOpaque(false);
+
+        header.add(judulArea, BorderLayout.WEST);
+        header.add(btnProses, BorderLayout.EAST);
+
+        JPanel panelCari = buatPanelPencarian();
+
+        JPanel bagianAtas = new JPanel(
+                new BorderLayout(0, 18));
+
         bagianAtas.setOpaque(false);
 
-        bagianAtas.add(atas);
-        bagianAtas.add(panelCari);
+        bagianAtas.add(header, BorderLayout.NORTH);
+        bagianAtas.add(panelCari, BorderLayout.CENTER);
 
         add(bagianAtas, BorderLayout.NORTH);
 
-        // Pengaturan tabel
-        tabel.setRowHeight(28);
-        tabel.setAutoCreateRowSorter(true);
+        add(buatPanelTabel(), BorderLayout.CENTER);
 
-        add(new JScrollPane(tabel), BorderLayout.CENTER);
-
-        // Pencarian otomatis ketika pengguna mengetik
         txtCari.getDocument().addDocumentListener(
                 new DocumentListener() {
 
@@ -146,8 +162,8 @@ public class PanelPengembalian extends JPanel {
             }
         });
 
-        // Muat ulang data ketika panel dibuka
-        addComponentListener(new java.awt.event.ComponentAdapter() {
+        addComponentListener(
+                new java.awt.event.ComponentAdapter() {
 
             @Override
             public void componentShown(
@@ -159,25 +175,158 @@ public class PanelPengembalian extends JPanel {
         muatData();
     }
 
-    /**
-     * Memuat ulang daftar penyewaan berjalan.
-     */
+    private JPanel buatPanelPencarian() {
+
+        JPanel panel = new JPanel(
+                new BorderLayout(12, 8));
+
+        panel.setBackground(WHITE);
+
+        panel.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                14, 18, 14, 18)));
+
+        JLabel label = new JLabel(
+                "Cari Pelanggan / Plat Kendaraan");
+
+        label.setFont(
+                new Font("SansSerif", Font.BOLD, 12));
+
+        label.setForeground(TEXT);
+
+        txtCari.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        txtCari.setForeground(TEXT);
+        txtCari.setBackground(WHITE);
+
+        txtCari.setPreferredSize(
+                new Dimension(300, 38));
+
+        txtCari.setToolTipText(
+                "Masukkan nama pelanggan atau plat kendaraan");
+
+        txtCari.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                8, 12, 8, 12)));
+
+        panel.add(label, BorderLayout.WEST);
+        panel.add(txtCari, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private JPanel buatPanelTabel() {
+
+        JPanel panel = new JPanel(
+                new BorderLayout(0, 15));
+
+        panel.setBackground(WHITE);
+
+        panel.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                18, 20, 18, 20)));
+
+        JLabel judul = new JLabel(
+                "Daftar Penyewaan Berjalan");
+
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 15));
+
+        judul.setForeground(TEXT);
+
+        JLabel deskripsi = new JLabel(
+                "Pilih transaksi untuk memproses pengembalian kendaraan.");
+
+        deskripsi.setFont(
+                new Font("SansSerif", Font.PLAIN, 11));
+
+        deskripsi.setForeground(MUTED);
+
+        JPanel informasi = new JPanel();
+
+        informasi.setOpaque(false);
+
+        informasi.setLayout(
+                new javax.swing.BoxLayout(
+                        informasi,
+                        javax.swing.BoxLayout.Y_AXIS));
+
+        informasi.add(judul);
+
+        informasi.add(
+                javax.swing.Box.createVerticalStrut(5));
+
+        informasi.add(deskripsi);
+
+        aturTabel();
+
+        JScrollPane scroll = new JScrollPane(tabel);
+
+        scroll.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+
+        scroll.getViewport().setBackground(WHITE);
+
+        panel.add(informasi, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private void aturTabel() {
+
+        tabel.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        tabel.setForeground(TEXT);
+        tabel.setBackground(WHITE);
+
+        tabel.setRowHeight(40);
+
+        tabel.setGridColor(BORDER);
+
+        tabel.setShowVerticalLines(false);
+        tabel.setShowHorizontalLines(true);
+
+        tabel.setFillsViewportHeight(true);
+
+        tabel.setSelectionBackground(
+                new Color(255, 239, 210));
+
+        tabel.setSelectionForeground(TEXT);
+
+        tabel.setAutoCreateRowSorter(true);
+
+        tabel.getTableHeader().setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        tabel.getTableHeader().setBackground(NAVY);
+        tabel.getTableHeader().setForeground(WHITE);
+
+        tabel.getTableHeader().setPreferredSize(
+                new Dimension(0, 42));
+
+        tabel.getTableHeader().setReorderingAllowed(false);
+    }
+
     private void muatData() {
         cariData();
     }
 
-    /**
-     * Menambahkan data ke tabel.
-     * Data dari query daftar memiliki lima kolom,
-     * sedangkan query pencarian memiliki enam kolom.
-     */
     private void tambahBaris(Object[] baris) {
 
         Object status = baris.length > 5
                 ? baris[5]
                 : "BERJALAN";
 
-        modelTabel.addRow(new Object[] {
+        modelTabel.addRow(new Object[]{
             baris[0],
             baris[1],
             baris[2],
@@ -187,24 +336,26 @@ public class PanelPengembalian extends JPanel {
         });
     }
 
-    /**
-     * Mencari penyewaan berdasarkan nama pelanggan
-     * atau plat kendaraan.
-     */
     private void cariData() {
 
         String kataKunci = txtCari.getText().trim();
 
         try {
+
             modelTabel.setRowCount(0);
 
             List<Object[]> daftar;
 
             if (kataKunci.isEmpty()) {
-                daftar = penyewaanDAO.ambilPenyewaanBerjalan();
+
+                daftar =
+                        penyewaanDAO.ambilPenyewaanBerjalan();
+
             } else {
-                daftar = penyewaanDAO.cariPenyewaanBerjalan(
-                        kataKunci);
+
+                daftar =
+                        penyewaanDAO.cariPenyewaanBerjalan(
+                                kataKunci);
             }
 
             for (Object[] baris : daftar) {
@@ -212,75 +363,96 @@ public class PanelPengembalian extends JPanel {
             }
 
         } catch (SQLException ex) {
-            pesanError("Gagal mencari penyewaan: "
+
+            pesanError(
+                    "Gagal mencari penyewaan: "
                     + ex.getMessage());
         }
     }
 
-    /**
-     * Membuka form pengembalian berdasarkan baris terpilih.
-     */
     private void bukaFormPengembalian() {
 
         int baris = tabel.getSelectedRow();
 
         if (baris < 0) {
+
             JOptionPane.showMessageDialog(
                     this,
                     "Pilih penyewaan yang akan dikembalikan.",
                     "Informasi",
                     JOptionPane.INFORMATION_MESSAGE);
+
             return;
         }
 
-        int barisModel = tabel.convertRowIndexToModel(baris);
+        int barisModel =
+                tabel.convertRowIndexToModel(baris);
 
         int idSewa = Integer.parseInt(
-                modelTabel.getValueAt(barisModel, 0).toString());
+                modelTabel.getValueAt(
+                        barisModel, 0).toString());
 
         try {
+
             Penyewaan penyewaan =
-                    penyewaanDAO.cariPenyewaanBerjalan(idSewa);
+                    penyewaanDAO.cariPenyewaanBerjalan(
+                            idSewa);
 
             if (penyewaan == null) {
+
                 pesanError(
                         "Penyewaan sudah tidak berstatus BERJALAN.");
 
                 cariData();
+
                 return;
             }
 
             tampilkanForm(penyewaan);
 
         } catch (SQLException ex) {
-            pesanError("Gagal mengambil data penyewaan: "
+
+            pesanError(
+                    "Gagal mengambil data penyewaan: "
                     + ex.getMessage());
         }
     }
 
-    /**
-     * Menampilkan form pengembalian dan menghitung denda.
-     */
     private void tampilkanForm(Penyewaan penyewaan) {
 
         JTextField txtTanggal = new JTextField(
                 LocalDate.now().toString());
 
+        aturInput(txtTanggal);
+
         JTextArea txtCatatan = new JTextArea(4, 25);
+
         txtCatatan.setLineWrap(true);
         txtCatatan.setWrapStyleWord(true);
 
+        txtCatatan.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        txtCatatan.setForeground(TEXT);
+
+        txtCatatan.setBorder(
+                BorderFactory.createEmptyBorder(
+                        8, 10, 8, 10));
+
         JLabel lblDenda = new JLabel();
 
-        lblDenda.setFont(Theme.FONT_BOLD);
-        lblDenda.setForeground(Theme.TEXT);
+        lblDenda.setFont(
+                new Font("SansSerif", Font.BOLD, 13));
 
-        // Perhitungan denda otomatis
+        lblDenda.setForeground(NAVY);
+
         Runnable hitungDenda = () -> {
 
             try {
-                LocalDate tanggalAktual = LocalDate.parse(
-                        txtTanggal.getText().trim());
+
+                LocalDate tanggalAktual =
+                        LocalDate.parse(
+                                txtTanggal.getText().trim());
 
                 if (tanggalAktual.isBefore(
                         penyewaan.getTanggalSewa())) {
@@ -310,7 +482,6 @@ public class PanelPengembalian extends JPanel {
             }
         };
 
-        // Pantau perubahan tanggal
         txtTanggal.getDocument().addDocumentListener(
                 new DocumentListener() {
 
@@ -332,26 +503,51 @@ public class PanelPengembalian extends JPanel {
 
         hitungDenda.run();
 
-        JPanel form = new JPanel(new GridLayout(0, 1, 6, 6));
+        JPanel form = new JPanel(
+                new GridLayout(0, 1, 8, 8));
 
-        form.add(new JLabel(
+        form.setBackground(WHITE);
+
+        form.setBorder(
+                BorderFactory.createEmptyBorder(
+                        18, 20, 18, 20));
+
+        JLabel judul = new JLabel(
+                "Informasi Pengembalian");
+
+        judul.setFont(
+                new Font("SansSerif", Font.BOLD, 17));
+
+        judul.setForeground(NAVY);
+
+        form.add(judul);
+
+        form.add(labelForm(
                 "ID Penyewaan: " + penyewaan.getIdSewa()));
 
-        form.add(new JLabel(
+        form.add(labelForm(
                 "Tanggal Sewa: " + penyewaan.getTanggalSewa()));
 
-        form.add(new JLabel(
+        form.add(labelForm(
                 "Rencana Kembali: "
                 + penyewaan.getTanggalRencanaKembali()));
 
-        form.add(new JLabel(
+        form.add(labelForm(
                 "Tanggal Aktual Kembali (yyyy-MM-dd):"));
 
         form.add(txtTanggal);
+
         form.add(lblDenda);
 
-        form.add(new JLabel("Catatan Pengembalian:"));
-        form.add(new JScrollPane(txtCatatan));
+        form.add(labelForm("Catatan Pengembalian:"));
+
+        JScrollPane scrollCatatan =
+                new JScrollPane(txtCatatan);
+
+        scrollCatatan.setBorder(
+                BorderFactory.createLineBorder(BORDER));
+
+        form.add(scrollCatatan);
 
         int pilihan = JOptionPane.showConfirmDialog(
                 this,
@@ -364,10 +560,10 @@ public class PanelPengembalian extends JPanel {
             return;
         }
 
-        // Validasi tanggal sebelum menyimpan
         LocalDate tanggalAktual;
 
         try {
+
             tanggalAktual = LocalDate.parse(
                     txtTanggal.getText().trim());
 
@@ -388,7 +584,6 @@ public class PanelPengembalian extends JPanel {
             return;
         }
 
-        // Konfirmasi penyimpanan
         BigDecimal denda = service.hitungDenda(
                 penyewaan.getTanggalRencanaKembali(),
                 tanggalAktual);
@@ -406,12 +601,13 @@ public class PanelPengembalian extends JPanel {
             return;
         }
 
-        // Simpan melalui service
         try {
-            boolean berhasil = service.prosesPengembalian(
-                    penyewaan,
-                    tanggalAktual,
-                    txtCatatan.getText());
+
+            boolean berhasil =
+                    service.prosesPengembalian(
+                            penyewaan,
+                            tanggalAktual,
+                            txtCatatan.getText());
 
             if (berhasil) {
 
@@ -443,9 +639,33 @@ public class PanelPengembalian extends JPanel {
         }
     }
 
-    /**
-     * Menampilkan pesan kesalahan.
-     */
+    private JLabel labelForm(String teks) {
+
+        JLabel label = new JLabel(teks);
+
+        label.setFont(
+                new Font("SansSerif", Font.BOLD, 11));
+
+        label.setForeground(TEXT);
+
+        return label;
+    }
+
+    private void aturInput(JTextField field) {
+
+        field.setFont(
+                new Font("SansSerif", Font.PLAIN, 12));
+
+        field.setForeground(TEXT);
+        field.setBackground(WHITE);
+
+        field.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createEmptyBorder(
+                                8, 10, 8, 10)));
+    }
+
     private void pesanError(String pesan) {
 
         JOptionPane.showMessageDialog(
