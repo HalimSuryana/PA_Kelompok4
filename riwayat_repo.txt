@@ -1,6 +1,66 @@
-Isi file ini dengan hasil dua perintah berikut (jalankan di folder repo, saat akan mengumpulkan):
+﻿===== RIWAYAT COMMIT =====
+beeeb2c (HEAD -> main, origin/main, origin/HEAD) test: complete UJ-01 to UJ-04 login testing
+0af97c5 Trigger refresh grafik contributors
+d8f2bdc feat: add report preview and printing (#47)
+1e7c3cd feat: implement parameterized rental report (#46)
+f7de026 Merge pull request #53 from HalimSuryana/fitur/b41-swingworker-validasi-penyewaan
+6aa9a83 (origin/fitur/b41-swingworker-validasi-penyewaan) feat(b41): implementasi SwingWorker dan validasi modul Pelanggan & Penyewaan
+a57dc05 Merge pull request #52: B-40 SwingWorker dan validasi Kendaraan dan Servis
+d5b31de B-40: Implementasi SwingWorker dan validasi modul Kendaraan dan Servis
+c31e3a3 B-40: Implementasi SwingWorker dan validasi form kendaraan
+8cde267 feat: implement admin user management
+4c2790f B-37: Implementasi dashboard terhubung database
+b7e6d74 B-36: Implementasi pencarian penyewaan aktif
+814a9c3 Merge branch 'main' of https://github.com/HalimSuryana/TugasBesarPP2_RentalKendaraan
+4f4eec8 B-35: Implementasi PanelPengembalian
+9953b3d B-34: Implementasi PengembalianService untuk menghitung denda
+2addd7e B-34: Implementasi service dan panel pengembalian kendaraan
+b60ebf3 Merge pull request #51 from HalimSuryana/fitur/b33-panel-penyewaan
+37a70f7 (origin/fitur/b33-panel-penyewaan) B-33: tambah PanelPenyewaan
+64262d3 Merge pull request #50 from HalimSuryana/fitur/b32-penyewaan
+798411e (origin/fitur/b32-penyewaan) B-32: tambah model Penyewaan, DetailSewa, dan PenyewaanDAO
+433143f Merge pull request #49 from HalimSuryana/fitur/b31-pencarian
+86f7b4c B-31: Implementasi fitur pencarian kendaraan (F5)
+859dbfd B-30: Implementasi fitur servis kendaraan (P4)
+6419211 Integrasi modul ke MainFrame dan pengaturan navigasi
+b3d89eb B-29: Memperbarui log kontribusi minggu 1-3
+f76015c B-27: Menambahkan model dan DAO pengembalian
+2eb4573 B-26: Menambahkan SQL laporan transaksi
+10fe2e6 B-24: tambah skema database Roda Prima
+547889e B-25: integrasi PanelPelanggan ke MainFrame
+9c2f886 B-25: tambah PanelPelanggan
+d493ec5 B-24: tambah implementasi PelangganDAO
+4f73e9a B-24: tambah interface PelangganDAO
+d00419f B-24: tambah model Pelanggan
+1aa333b B-23: Implementasi PanelKendaraan dan integrasi MainFrame
+b131052 B-22: Implementasi KendaraanDAO dan CRUD
+b6b9d82 B-21: Implementasi model Kendaraan, Mobil, dan Motor
+bc7b1ef B-19 Menyiapkan registrasi panel CardLayout
+1c55540 B-18 Membuat util Validator dan validasi form
+17e83cb selesai mengerjakan B14
+94d2be4 selesai mengerjakan B10 DAN B14
+6efa7bd selesai mengerjakan tugas ega
+d68367f add;selesai mengerjakan b10
+fdc082c B-09: Setup lokal dan commit pertama Ega Mahendra
+c1b7c61 B-11: Menambahkan ERD database rental kendaraan
+3880e97 B-08: Menyelesaikan setup lokal Roda Prima
+a7b436a Tambah folder .vscode
+e01be6e Update Code data base PBD
+1c71c76 Tambah class diagram model dan pola lapisan DAO
+ea5660d Gabungkan perubahan README dan lengkapi versi tools serta data anggota
+c975678 comit Konekting Data Base
+0fca9e8 Revise team member details in README.md
+1808ee7 Tambah halaman login dan menu utama
+dadfd3c Tambah model pengguna dan DAO login
+5ef9b59 Tambah koneksi database, hash password, dan tema
+1a13e37 Tambah skema database dan data uji
+25952a7 Tambah README dan .gitignore
 
-  git log --pretty=format:"%h %an %ad %s" --date=short > riwayat_repo.txt
-  git shortlog -sn
-
-Link GitHub: https://github.com/HalimSuryana/TugasBesarPP2_RentalKendaraan
+===== RINGKASAN KONTRIBUSI =====
+    18	Halim
+    11	Zildanmajidaminuddin
+     9	Fadli Muhammad R.
+     8	Ega Mahendra
+     6	HalimSuryana
+     3	egamahendra123
+     1	Fadlimnata
