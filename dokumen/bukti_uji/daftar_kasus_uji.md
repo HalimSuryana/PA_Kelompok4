@@ -10,10 +10,10 @@ Simpan screenshot tiap kasus di folder ini dengan nama sesuai ID (mis. `UJ-01.pn
 | UJ-02 | F1 | Normal | Login Petugas | petugas_1 / petugas123 | Masuk, sidebar 5 menu | Login berhasil dan dashboard Petugas terbuka dengan 5 menu sidebar. | Lulus | UJ-02.png |
 | UJ-03 | F1 | Masukan salah | Password salah | admin / salah123 | Ditolak, muncul pesan salah | Login ditolak dan muncul pesan "Username atau kata sandi salah." | Lulus | UJ-03.png |
 | UJ-04 | F4 | Masukan salah | Kolom login kosong | Username kosong dan password kosong | Pesan "wajib diisi" | Login tidak diproses dan muncul pesan "Username dan kata sandi wajib diisi." | Lulus | UJ-04.png |
-| UJ-05 | F3 | Normal | Tambah kendaraan valid | Plat D 2468 KL, Toyota Rush, MOBIL, 360000 | Tersimpan, tampil di tabel | | Belum | UJ-05.png |
-| UJ-06 | F4 | Masukan salah | Plat ganda | Plat D 1234 AB | Ditolak, pesan plat sudah terdaftar | | Belum | UJ-06.png |
-| UJ-07 | F4 | Batas | Harga nol atau negatif | Harga 0 dan -1000 | Ditolak, pesan harga harus positif | | Belum | UJ-07.png |
-| UJ-08 | F5 | Normal | Cari kendaraan | Kata kunci "Avanza" | Hanya data sesuai yang tampil | | Belum | UJ-08.png |
+| UJ-05 | F3 | Normal | Data kendaraan Toyota Rush dengan plat D 2468 KL berhasil disimpan dan tampil pada tabel kendaraan. | Lulus | UJ-05.png |
+| UJ-06 | F4 | Masukan salah | Penambahan kendaraan dengan plat nomor yang sudah terdaftar ditolak oleh sistem. | Lulus | UJ-06.png |
+| UJ-07 | F4 | Batas | Input harga sewa 0 dan -1000 ditolak oleh sistem karena harga harus positif. | Lulus | UJ-07.png |
+| UJ-08 | F5 | Normal | Pencarian menggunakan kata kunci Avanza berhasil menampilkan data kendaraan yang sesuai. | Belum | UJ-08.png |
 | UJ-09 | F2 | Lintas modul | Sewa kendaraan (P2) | Pelanggan + kendaraan Tersedia | Penyewaan dan detail tercatat, status kendaraan jadi Disewa | | Belum | UJ-09.png |
 | UJ-10 | F2 | Lintas modul | Kendaraan servis (P4) lalu coba disewa | Kendaraan berstatus Servis | Tidak muncul di pilihan sewa | | Belum | UJ-10.png |
 | UJ-11 | F2 | Lintas modul | Pengembalian terlambat (P3) | Tanggal kembali lewat rencana | Denda terhitung, kendaraan jadi Tersedia | | Belum | UJ-11.png |
