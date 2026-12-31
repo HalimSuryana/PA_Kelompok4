@@ -1,4 +1,3 @@
-
 package view;
 
 import dao.LaporanDAO;
@@ -11,6 +10,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
@@ -43,7 +43,6 @@ import javax.swing.table.DefaultTableModel;
 import model.LaporanPenyewaan;
 import service.LaporanService;
 import util.Validator;
-import java.awt.GridLayout;
 
 public class PanelLaporan extends JPanel {
 
@@ -94,6 +93,7 @@ public class PanelLaporan extends JPanel {
 
         cmbJenis = new JComboBox<>(
                 new String[]{"SEMUA", "MOBIL", "MOTOR"});
+        aturCombo();
 
         lblParameter = new JLabel(
                 "Parameter: Belum ada laporan");
@@ -200,8 +200,8 @@ public class PanelLaporan extends JPanel {
         input.add(labelFilter("Tanggal Selesai"));
         input.add(labelFilter("Jenis Kendaraan"));
 
-        input.add(tanggalMulai);
-        input.add(tanggalSelesai);
+        input.add(buatInputTanggal(tanggalMulai));
+        input.add(buatInputTanggal(tanggalSelesai));
         input.add(cmbJenis);
 
         JPanel tombol = new JPanel(
@@ -296,7 +296,7 @@ public class PanelLaporan extends JPanel {
                 new Font("SansSerif", Font.PLAIN, 12));
 
         spinner.setPreferredSize(
-                new Dimension(160, 37));
+                new Dimension(140, 37));
 
         spinner.setBorder(
                 BorderFactory.createLineBorder(BORDER));
@@ -348,6 +348,62 @@ public class PanelLaporan extends JPanel {
         aturSpinner(spinner);
 
         return spinner;
+    }
+
+    private JPanel buatInputTanggal(JSpinner spinner) {
+
+        JSpinner.DefaultEditor editor =
+                (JSpinner.DefaultEditor) spinner.getEditor();
+        javax.swing.JTextField tf = editor.getTextField();
+        tf.setEditable(false);
+        tf.setBackground(WHITE);
+        tf.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        tf.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+
+        Runnable bukaKalender = () -> {
+            java.time.LocalDate awal = ((Date) spinner.getValue())
+                    .toInstant()
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDate();
+
+            java.time.LocalDate dipilih = DatePickerDialog.pilihTanggal(
+                    SwingUtilities.getWindowAncestor(this),
+                    awal);
+
+            if (dipilih != null) {
+                Date tglDate = Date.from(
+                        dipilih.atStartOfDay(
+                                java.time.ZoneId.systemDefault())
+                                .toInstant());
+                spinner.setValue(tglDate);
+            }
+        };
+
+        // Klik langsung di kotak tanggal -> buka popup kalender
+        tf.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                bukaKalender.run();
+            }
+        });
+
+        JButton btnPilih = new JButton("Kalender");
+        btnPilih.setFont(new Font("SansSerif", Font.BOLD, 11));
+        btnPilih.setBackground(NAVY);
+        btnPilih.setForeground(WHITE);
+        btnPilih.setFocusPainted(false);
+        btnPilih.setPreferredSize(new Dimension(95, 37));
+        btnPilih.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnPilih.addActionListener(e -> bukaKalender.run());
+
+        JPanel panel = new JPanel(new BorderLayout(6, 0));
+        panel.setOpaque(false);
+        panel.add(tf, BorderLayout.CENTER); // Hanya text field, tanpa panah atas-bawah
+        panel.add(btnPilih, BorderLayout.EAST);
+
+        return panel;
     }
 
     private JPanel buatPanelTabel() {
@@ -1137,17 +1193,10 @@ public class PanelLaporan extends JPanel {
             for (int i = 0; i < jumlahKolom; i++) {
 
                 if (i == jumlahKolom - 1) {
-
-                    hasil[i] =
-                            (int) lebar - terpakai;
-
+                    hasil[i] = (int) lebar - terpakai;
                 } else {
-
-                    hasil[i] = (int) Math.floor(
-                            lebar
-                            * BOBOT_KOLOM[i]
-                            / totalBobot);
-
+                    hasil[i] = (int) Math.round(
+                            lebar * BOBOT_KOLOM[i] / totalBobot);
                     terpakai += hasil[i];
                 }
             }
@@ -1161,15 +1210,9 @@ public class PanelLaporan extends JPanel {
                 double lebar,
                 int y) {
 
-            int x = (int) (
-                    (lebar
-                    - g2.getFontMetrics()
-                            .stringWidth(teks)) / 2);
-
-            g2.drawString(
-                    teks,
-                    Math.max(0, x),
-                    y);
+            FontMetrics fm = g2.getFontMetrics();
+            int x = (int) Math.max(0, (lebar - fm.stringWidth(teks)) / 2);
+            g2.drawString(teks, x, y);
         }
 
         private void gambarTeksBungkus(
@@ -1178,88 +1221,48 @@ public class PanelLaporan extends JPanel {
                 int x,
                 int y,
                 int lebarMaks,
-                int jarakBaris,
-                int maksimalBaris) {
+                int tinggiBaris,
+                int maksBaris) {
 
-            if (teks == null || teks.isBlank()) {
+            if (teks == null || teks.isEmpty()) {
                 return;
             }
 
+            FontMetrics fm = g2.getFontMetrics();
             String[] kata = teks.split("\\s+");
+            StringBuilder barisSekarang = new StringBuilder();
+            int barisTerpakai = 0;
 
-            StringBuilder baris =
-                    new StringBuilder();
+            for (String k : kata) {
+                String calon = barisSekarang.length() == 0
+                        ? k
+                        : barisSekarang + " " + k;
 
-            int jumlahBaris = 0;
-
-            FontMetrics metrics =
-                    g2.getFontMetrics();
-
-            for (String kataSaatIni : kata) {
-
-                String calon = baris.length() == 0
-                        ? kataSaatIni
-                        : baris + " " + kataSaatIni;
-
-                if (metrics.stringWidth(calon)
-                        <= lebarMaks) {
-
-                    baris.setLength(0);
-                    baris.append(calon);
-
+                if (fm.stringWidth(calon) <= lebarMaks) {
+                    barisSekarang.setLength(0);
+                    barisSekarang.append(calon);
                 } else {
-
-                    if (baris.length() > 0) {
-
+                    if (barisSekarang.length() > 0) {
                         g2.drawString(
-                                baris.toString(),
+                                barisSekarang.toString(),
                                 x,
-                                y + jumlahBaris * jarakBaris);
-
-                        jumlahBaris++;
+                                y + (barisTerpakai * tinggiBaris));
+                        barisTerpakai++;
+                        if (barisTerpakai >= maksBaris) {
+                            return;
+                        }
                     }
-
-                    baris.setLength(0);
-
-                    baris.append(
-                            potongKata(
-                                    kataSaatIni,
-                                    lebarMaks,
-                                    g2));
-                }
-
-                if (jumlahBaris >= maksimalBaris) {
-                    break;
+                    barisSekarang.setLength(0);
+                    barisSekarang.append(k);
                 }
             }
 
-            if (jumlahBaris < maksimalBaris
-                    && baris.length() > 0) {
-
+            if (barisSekarang.length() > 0 && barisTerpakai < maksBaris) {
                 g2.drawString(
-                        baris.toString(),
+                        barisSekarang.toString(),
                         x,
-                        y + jumlahBaris * jarakBaris);
+                        y + (barisTerpakai * tinggiBaris));
             }
-        }
-
-        private String potongKata(
-                String teks,
-                int lebarMaks,
-                Graphics2D g2) {
-
-            String hasil = teks;
-
-            while (!hasil.isEmpty()
-                    && g2.getFontMetrics()
-                            .stringWidth(hasil) > lebarMaks) {
-
-                hasil = hasil.substring(
-                        0,
-                        hasil.length() - 1);
-            }
-
-            return hasil;
         }
     }
 }
