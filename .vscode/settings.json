@@ -1,3 +1,10 @@
 {
-  "java.project.referencedLibraries": ["lib/**/*.jar"]
+    "java.project.sourcePaths": [
+        "source/src/rodaprima"
+    ],
+    "java.project.outputPath": "source/bin",
+    "java.project.referencedLibraries": [
+        "source/lib/**/*.jar"
+    ],
+    "explorer.compactFolders": false
 }
