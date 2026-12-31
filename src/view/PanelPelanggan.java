@@ -1,4 +1,3 @@
-
 package view;
 
 import java.awt.BorderLayout;
@@ -541,6 +540,7 @@ public class PanelPelanggan extends JPanel {
                     "Berhasil",
                     JOptionPane.INFORMATION_MESSAGE);
 
+            bukaMaps();
             bersihkanForm();
             muatData();
 
@@ -733,24 +733,32 @@ public class PanelPelanggan extends JPanel {
 
     private void bukaMaps() {
 
+        String tracking = txtGoogleTracking.getText().trim();
         String alamat = txtAlamat.getText().trim();
 
-        if (alamat.isEmpty()) {
+        String query = !tracking.isEmpty() ? tracking : alamat;
 
-            pesan("Masukkan alamat pelanggan terlebih dahulu.");
+        if (query.isEmpty()) {
 
-            txtAlamat.requestFocus();
+            pesan("Masukkan lokasi atau alamat pelanggan terlebih dahulu.");
+
+            txtGoogleTracking.requestFocus();
 
             return;
         }
 
         try {
 
-            String url =
-                    "https://www.google.com/maps/search/?api=1&query="
-                    + java.net.URLEncoder.encode(
-                            alamat,
-                            java.nio.charset.StandardCharsets.UTF_8);
+            String url;
+
+            if (query.startsWith("http://") || query.startsWith("https://")) {
+                url = query;
+            } else {
+                url = "https://www.google.com/maps/search/?api=1&query="
+                        + java.net.URLEncoder.encode(
+                                query,
+                                java.nio.charset.StandardCharsets.UTF_8);
+            }
 
             java.awt.Desktop.getDesktop().browse(
                     new java.net.URI(url));
