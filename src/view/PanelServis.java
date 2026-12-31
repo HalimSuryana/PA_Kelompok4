@@ -1,4 +1,3 @@
-
 package view;
 
 import dao.KendaraanDAO;
@@ -7,7 +6,6 @@ import dao.ServisDAO;
 import dao.ServisDAOImpl;
 import model.Kendaraan;
 import model.Servis;
-import util.Theme;
 import util.Validator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -217,11 +215,52 @@ public class PanelServis extends JPanel {
                         BorderFactory.createEmptyBorder(
                                 18, 20, 18, 20)));
 
+        // Disamakan dengan PanelLaporan: klik kotak tanggal atau tombol Kalender
+        txtTanggal.setEditable(false);
+        txtTanggal.setBackground(WHITE);
+        txtTanggal.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        Runnable bukaKalender = () -> {
+            LocalDate awal;
+            try {
+                awal = LocalDate.parse(txtTanggal.getText().trim());
+            } catch (Exception ex) {
+                awal = LocalDate.now();
+            }
+            LocalDate dipilih = DatePickerDialog.pilihTanggal(
+                    SwingUtilities.getWindowAncestor(this),
+                    awal);
+            if (dipilih != null) {
+                txtTanggal.setText(dipilih.toString());
+            }
+        };
+
+        txtTanggal.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                bukaKalender.run();
+            }
+        });
+
+        JButton btnPilihTanggal = new JButton("Kalender");
+        btnPilihTanggal.setFont(new Font("SansSerif", Font.BOLD, 11));
+        btnPilihTanggal.setBackground(NAVY);
+        btnPilihTanggal.setForeground(WHITE);
+        btnPilihTanggal.setFocusPainted(false);
+        btnPilihTanggal.setPreferredSize(new Dimension(95, 37));
+        btnPilihTanggal.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnPilihTanggal.addActionListener(e -> bukaKalender.run());
+
+        JPanel panelTanggal = new JPanel(new BorderLayout(6, 0));
+        panelTanggal.setOpaque(false);
+        panelTanggal.add(txtTanggal, BorderLayout.CENTER);
+        panelTanggal.add(btnPilihTanggal, BorderLayout.EAST);
+
         formPanel.add(label("Kendaraan"));
         formPanel.add(cmbKendaraan);
 
         formPanel.add(label("Tanggal Masuk / Selesai"));
-        formPanel.add(txtTanggal);
+        formPanel.add(panelTanggal);
 
         formPanel.add(label("Keterangan Masuk Servis"));
         formPanel.add(txtKeterangan);
