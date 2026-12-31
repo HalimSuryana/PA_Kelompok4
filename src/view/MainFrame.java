@@ -1,9 +1,7 @@
-
 package view;
 
 import java.awt.*;
 import java.awt.geom.*;
-import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.util.LinkedHashMap;
@@ -20,7 +18,7 @@ import model.DashboardStatistik;
 import model.DashboardStatistik.DataBulanan;
 import model.DashboardStatistik.TransaksiTerbaru;
 import model.Pengguna;
-import util.Theme;
+
 
 public class MainFrame extends JFrame {
 
@@ -286,7 +284,7 @@ public class MainFrame extends JFrame {
                 java.time.LocalDate.now().format(
                         java.time.format.DateTimeFormatter.ofPattern(
                                 "EEEE, dd MMMM yyyy",
-                                new Locale("id", "ID"))));
+                                Locale.forLanguageTag("id-ID"))));
 
         tanggal.setFont(new Font("SansSerif", Font.PLAIN, 12));
         tanggal.setForeground(MUTED);
