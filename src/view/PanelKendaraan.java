@@ -1,4 +1,3 @@
-
 package view;
 
 import dao.KendaraanDAO;
@@ -10,7 +9,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.Insets;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.NumberFormat;
@@ -28,7 +26,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
@@ -96,7 +93,6 @@ public class PanelKendaraan extends JPanel {
     private final Color TEXT = new Color(40, 48, 62);
     private final Color MUTED = new Color(125, 135, 150);
     private final Color BORDER = new Color(230, 233, 238);
-    private final Color GREEN = new Color(42, 150, 105);
     private final Color RED = new Color(200, 70, 70);
 
     private final NumberFormat formatRupiah =
