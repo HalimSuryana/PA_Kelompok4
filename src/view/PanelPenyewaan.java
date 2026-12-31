@@ -1,4 +1,3 @@
-
 package view;
 
 import java.awt.BorderLayout;
@@ -36,7 +35,6 @@ import dao.PenyewaanDAOImpl;
 import model.Kendaraan;
 import model.Pelanggan;
 import model.Penyewaan;
-import util.Theme;
 import util.Validator;
 
 public class PanelPenyewaan extends JPanel {
