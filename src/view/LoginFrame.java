@@ -1,8 +1,8 @@
-
 package view;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -15,6 +15,7 @@ import java.awt.RenderingHints;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -36,6 +37,7 @@ public class LoginFrame extends JFrame {
 
     private final JTextField txtUsername = new JTextField();
     private final JPasswordField txtPassword = new JPasswordField();
+    private final JCheckBox chkLihatSandi = new JCheckBox("Tampilkan kata sandi");
     private final JLabel lblPesan = new JLabel(" ");
 
     private final RoundedButton btnMasuk =
@@ -147,7 +149,7 @@ public class LoginFrame extends JFrame {
 
         JPanel isi = new JPanel(new GridBagLayout());
         isi.setOpaque(false);
-        isi.setPreferredSize(new Dimension(540, 410));
+        isi.setPreferredSize(new Dimension(540, 445));
 
         GridBagConstraints g = new GridBagConstraints();
         g.gridx = 0;
@@ -175,6 +177,21 @@ public class LoginFrame extends JFrame {
 
         styleField(txtUsername);
         styleField(txtPassword);
+
+        char echoAsli = txtPassword.getEchoChar();
+
+        chkLihatSandi.setOpaque(false);
+        chkLihatSandi.setFocusPainted(false);
+        chkLihatSandi.setFont(Theme.FONT_SMALL.deriveFont(13f));
+        chkLihatSandi.setForeground(Theme.TEXT_MUTED);
+        chkLihatSandi.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        chkLihatSandi.addActionListener(e -> {
+            if (chkLihatSandi.isSelected()) {
+                txtPassword.setEchoChar((char) 0);
+            } else {
+                txtPassword.setEchoChar(echoAsli);
+            }
+        });
 
         txtUsername.setPreferredSize(new Dimension(520, 54));
         txtPassword.setPreferredSize(new Dimension(520, 54));
@@ -225,14 +242,18 @@ public class LoginFrame extends JFrame {
         isi.add(lblPassword, g);
 
         g.gridy = 7;
-        g.insets = new Insets(0, 0, 12, 0);
+        g.insets = new Insets(0, 0, 8, 0);
         isi.add(txtPassword, g);
 
         g.gridy = 8;
+        g.insets = new Insets(0, 0, 10, 0);
+        isi.add(chkLihatSandi, g);
+
+        g.gridy = 9;
         g.insets = new Insets(0, 0, 12, 0);
         isi.add(lblPesan, g);
 
-        g.gridy = 9;
+        g.gridy = 10;
         g.insets = new Insets(5, 0, 0, 0);
         isi.add(btnMasuk, g);
 
