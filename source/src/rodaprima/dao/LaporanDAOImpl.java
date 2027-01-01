@@ -114,7 +114,7 @@ public class LaporanDAOImpl implements LaporanDAO {
             + "pg.tgl_kembali, "
             + "pg.denda "
 
-            + "ORDER BY s.tgl_sewa DESC, s.id_sewa DESC";
+            + "ORDER BY s.tgl_sewa DESC, s.id_sewa ASC";
 
         List<LaporanPenyewaan> daftar = new ArrayList<>();
 

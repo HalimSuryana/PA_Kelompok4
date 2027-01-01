@@ -95,7 +95,7 @@ public class ServisDAOImpl implements ServisDAO {
 
         String sql = "SELECT id_servis, id_kendaraan, tgl_masuk, "
                 + "tgl_selesai, biaya, keterangan "
-                + "FROM servis ORDER BY id_servis DESC";
+                + "FROM servis ORDER BY id_servis ASC";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -118,7 +118,7 @@ public class ServisDAOImpl implements ServisDAO {
         Map<Integer, String> hasil = new LinkedHashMap<>();
 
         String sql = "SELECT id_servis, sumber_kesalahan "
-                + "FROM servis ORDER BY id_servis DESC";
+                + "FROM servis ORDER BY id_servis ASC";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);

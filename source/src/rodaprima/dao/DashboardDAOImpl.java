@@ -194,7 +194,7 @@ public class DashboardDAOImpl implements DashboardDAO {
                 + "p.status, "
                 + "p.total "
 
-                + "ORDER BY p.id_sewa DESC "
+                + "ORDER BY p.id_sewa ASC "
 
                 + "LIMIT 5";
 

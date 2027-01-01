@@ -69,7 +69,7 @@ public class PenyewaanDAOImpl implements PenyewaanDAO {
                 + "s.tgl_rencana_kembali, s.total, s.status "
                 + "FROM penyewaan s "
                 + "JOIN pelanggan p ON p.id_pelanggan = s.id_pelanggan "
-                + "ORDER BY s.id_sewa DESC";
+                + "ORDER BY s.id_sewa ASC";
 
         List<Object[]> daftar = new ArrayList<>();
 

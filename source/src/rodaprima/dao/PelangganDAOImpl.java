@@ -20,7 +20,7 @@ public class PelangganDAOImpl implements PelangganDAO {
 
         List<Pelanggan> daftar = new ArrayList<>();
 
-        String sql = "SELECT * FROM pelanggan ORDER BY id_pelanggan DESC";
+        String sql = "SELECT * FROM pelanggan ORDER BY id_pelanggan ASC";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -41,7 +41,7 @@ public class PelangganDAOImpl implements PelangganDAO {
 
         String sql = "SELECT * FROM pelanggan "
                    + "WHERE nama LIKE ? OR google_tracking LIKE ? "
-                   + "ORDER BY id_pelanggan DESC";
+                   + "ORDER BY id_pelanggan ASC";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

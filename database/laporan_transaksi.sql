@@ -206,7 +206,7 @@ JOIN users u
     ON ps.id_user = u.id_user
 LEFT JOIN pengembalian pg
     ON ps.id_sewa = pg.id_sewa
-ORDER BY ps.id_sewa DESC;
+ORDER BY ps.id_sewa ASC;
 
 -- ==========================================
 -- 5. QUERY CEK KETERLAMBATAN

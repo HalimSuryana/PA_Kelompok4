@@ -68,7 +68,7 @@ public class PenggunaDAOImpl implements PenggunaDAO {
                 "SELECT id_user, username, nama_lengkap, "
               + "role, aktif FROM users "
               + "WHERE role = 'PETUGAS' "
-              + "ORDER BY id_user DESC";
+              + "ORDER BY id_user ASC";
 
         try (Connection c = Koneksi.getConnection();
              PreparedStatement ps = c.prepareStatement(sql);
