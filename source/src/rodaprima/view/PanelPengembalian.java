@@ -8,13 +8,14 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -95,9 +96,9 @@ public class PanelPengembalian extends JPanel {
         judulArea.setOpaque(false);
 
         judulArea.setLayout(
-                new javax.swing.BoxLayout(
+                new BoxLayout(
                         judulArea,
-                        javax.swing.BoxLayout.Y_AXIS));
+                        BoxLayout.Y_AXIS));
 
         JLabel judul = new JLabel(
                 "Manajemen Pengembalian");
@@ -116,8 +117,7 @@ public class PanelPengembalian extends JPanel {
         deskripsi.setForeground(MUTED);
 
         judulArea.add(judul);
-        judulArea.add(
-                javax.swing.Box.createVerticalStrut(6));
+        judulArea.add(Box.createVerticalStrut(6));
         judulArea.add(deskripsi);
 
         JPanel header = new JPanel(new BorderLayout());
@@ -252,14 +252,13 @@ public class PanelPengembalian extends JPanel {
         informasi.setOpaque(false);
 
         informasi.setLayout(
-                new javax.swing.BoxLayout(
+                new BoxLayout(
                         informasi,
-                        javax.swing.BoxLayout.Y_AXIS));
+                        BoxLayout.Y_AXIS));
 
         informasi.add(judul);
 
-        informasi.add(
-                javax.swing.Box.createVerticalStrut(5));
+        informasi.add(Box.createVerticalStrut(5));
 
         informasi.add(deskripsi);
 
@@ -423,7 +422,7 @@ public class PanelPengembalian extends JPanel {
 
         aturInput(txtTanggal);
 
-        JTextArea txtCatatan = new JTextArea(4, 25);
+        JTextArea txtCatatan = new JTextArea(3, 25);
 
         txtCatatan.setLineWrap(true);
         txtCatatan.setWrapStyleWord(true);
@@ -501,50 +500,59 @@ public class PanelPengembalian extends JPanel {
 
         hitungDenda.run();
 
-        JPanel form = new JPanel(
-                new GridLayout(0, 1, 8, 8));
-
+        JPanel form = new JPanel();
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         form.setBackground(WHITE);
+        form.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        form.setPreferredSize(new Dimension(420, 390));
 
-        form.setBorder(
-                BorderFactory.createEmptyBorder(
-                        18, 20, 18, 20));
-
-        JLabel judul = new JLabel(
-                "Informasi Pengembalian");
-
-        judul.setFont(
-                new Font("SansSerif", Font.BOLD, 17));
-
+        JLabel judul = new JLabel("Informasi Pengembalian");
+        judul.setFont(new Font("SansSerif", Font.BOLD, 17));
         judul.setForeground(NAVY);
+        judul.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lblId = labelForm("ID Penyewaan: " + penyewaan.getIdSewa());
+        lblId.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lblTglSewa = labelForm("Tanggal Sewa: " + penyewaan.getTanggalSewa());
+        lblTglSewa.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lblRencana = labelForm("Rencana Kembali: " + penyewaan.getTanggalRencanaKembali());
+        lblRencana.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lblTglAktual = labelForm("Tanggal Aktual Kembali (yyyy-MM-dd):");
+        lblTglAktual.setAlignmentX(LEFT_ALIGNMENT);
+
+        txtTanggal.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtTanggal.setAlignmentX(LEFT_ALIGNMENT);
+
+        lblDenda.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lblCatatan = labelForm("Catatan Pengembalian:");
+        lblCatatan.setAlignmentX(LEFT_ALIGNMENT);
+
+        JScrollPane scrollCatatan = new JScrollPane(txtCatatan);
+        scrollCatatan.setBorder(BorderFactory.createLineBorder(BORDER));
+        scrollCatatan.setPreferredSize(new Dimension(380, 80));
+        scrollCatatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 80));
+        scrollCatatan.setAlignmentX(LEFT_ALIGNMENT);
 
         form.add(judul);
-
-        form.add(labelForm(
-                "ID Penyewaan: " + penyewaan.getIdSewa()));
-
-        form.add(labelForm(
-                "Tanggal Sewa: " + penyewaan.getTanggalSewa()));
-
-        form.add(labelForm(
-                "Rencana Kembali: "
-                + penyewaan.getTanggalRencanaKembali()));
-
-        form.add(labelForm(
-                "Tanggal Aktual Kembali (yyyy-MM-dd):"));
-
+        form.add(Box.createVerticalStrut(12));
+        form.add(lblId);
+        form.add(Box.createVerticalStrut(6));
+        form.add(lblTglSewa);
+        form.add(Box.createVerticalStrut(6));
+        form.add(lblRencana);
+        form.add(Box.createVerticalStrut(12));
+        form.add(lblTglAktual);
+        form.add(Box.createVerticalStrut(6));
         form.add(txtTanggal);
-
+        form.add(Box.createVerticalStrut(10));
         form.add(lblDenda);
-
-        form.add(labelForm("Catatan Pengembalian:"));
-
-        JScrollPane scrollCatatan =
-                new JScrollPane(txtCatatan);
-
-        scrollCatatan.setBorder(
-                BorderFactory.createLineBorder(BORDER));
-
+        form.add(Box.createVerticalStrut(12));
+        form.add(lblCatatan);
+        form.add(Box.createVerticalStrut(6));
         form.add(scrollCatatan);
 
         int pilihan = JOptionPane.showConfirmDialog(
